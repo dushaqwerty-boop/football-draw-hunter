@@ -84,8 +84,13 @@
       "kickoff": "2026-11-27T20:00:00.000Z",
       "probability": 0.3018757618031942,
       "reliability": 90,
-      "status": "pending",
-      "recordedAt": "2026-11-23T17:49:17.522Z"
+      "status": "settled",
+      "recordedAt": "2026-11-23T17:49:17.522Z",
+      "homeScore": 3,
+      "awayScore": 2,
+      "actualDraw": false,
+      "settledAt": "2026-11-28T15:20:24.936Z",
+      "brier": 0.09112897556425884
     },
     {
       "eventId": "401878749",
@@ -124,5 +129,5 @@
       "recordedAt": "2026-11-26T16:42:19.177Z"
     }
   ],
-  "updatedAt": "2026-11-27T16:27:28.707Z"
+  "updatedAt": "2026-11-28T15:20:25.709Z"
 }
