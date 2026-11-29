@@ -127,7 +127,19 @@
       "reliability": 95,
       "status": "pending",
       "recordedAt": "2026-11-26T16:42:19.177Z"
+    },
+    {
+      "eventId": "401882781",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Osasuna",
+      "away": "Elche",
+      "kickoff": "2026-12-06T13:00:00.000Z",
+      "probability": 0.31042980825637084,
+      "reliability": 100,
+      "status": "pending",
+      "recordedAt": "2026-11-29T15:22:47.919Z"
     }
   ],
-  "updatedAt": "2026-11-28T15:20:25.709Z"
+  "updatedAt": "2026-11-29T15:22:48.765Z"
 }
