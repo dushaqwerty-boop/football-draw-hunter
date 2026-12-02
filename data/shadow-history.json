@@ -156,7 +156,19 @@
       "reliability": 79,
       "status": "pending",
       "recordedAt": "2026-11-30T18:52:51.241Z"
+    },
+    {
+      "eventId": "401915510",
+      "leagueId": "uefa.europa",
+      "league": "Лига Европы",
+      "home": "Levski Sofia",
+      "away": "Lillestrom",
+      "kickoff": "2026-12-10T20:00:00.000Z",
+      "probability": 0.43428852359745146,
+      "reliability": 57,
+      "status": "pending",
+      "recordedAt": "2026-12-02T01:52:41.877Z"
     }
   ],
-  "updatedAt": "2026-11-30T18:52:52.000Z"
+  "updatedAt": "2026-12-02T01:52:42.577Z"
 }
