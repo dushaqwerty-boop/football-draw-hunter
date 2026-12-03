@@ -77,8 +77,13 @@
       "kickoff": "2026-12-02T20:15:00.000Z",
       "probability": 0.3098571472862633,
       "reliability": 100,
-      "status": "pending",
-      "recordedAt": "2026-11-23T17:49:17.522Z"
+      "status": "settled",
+      "recordedAt": "2026-11-23T17:49:17.522Z",
+      "homeScore": 2,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-03T06:48:50.811Z",
+      "brier": 0.09601145172438107
     },
     {
       "eventId": "401879225",
@@ -168,7 +173,19 @@
       "reliability": 57,
       "status": "pending",
       "recordedAt": "2026-12-02T01:52:41.877Z"
+    },
+    {
+      "eventId": "401882767",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Villarreal",
+      "away": "Rayo Vallecano",
+      "kickoff": "2026-12-12T15:15:00.000Z",
+      "probability": 0.32119915456072257,
+      "reliability": 100,
+      "status": "pending",
+      "recordedAt": "2026-12-03T06:48:50.812Z"
     }
   ],
-  "updatedAt": "2026-12-02T01:52:42.577Z"
+  "updatedAt": "2026-12-03T06:48:51.815Z"
 }
