@@ -190,7 +190,19 @@
       "reliability": 100,
       "status": "pending",
       "recordedAt": "2026-12-03T06:48:50.812Z"
+    },
+    {
+      "eventId": "401882772",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Espanyol",
+      "away": "Celta Vigo",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "probability": 0.39606749215146025,
+      "reliability": 90,
+      "status": "pending",
+      "recordedAt": "2026-12-05T15:26:38.359Z"
     }
   ],
-  "updatedAt": "2026-12-04T14:36:39.526Z"
+  "updatedAt": "2026-12-05T15:26:39.196Z"
 }
