@@ -54,7 +54,9 @@ async function configureTelegramProfile() {
       commands: [
         { command: "start", description: "Открыть X-FACTOR" },
         { command: "help", description: "Как работает модель" },
-        { command: "scan", description: "Запустить анализ" }
+        { command: "scan", description: "Запустить анализ" },
+        { command: "stats", description: "Статистика прогнозов и наблюдений" },
+        { command: "history", description: "История прогнозов" }
       ]
     }]
   ];
@@ -491,6 +493,10 @@ async function updateShadowHistory(completed, candidates) {
       eventId: pick.id, leagueId: pick.leagueId, league: pick.leagueName,
       home: pick.homeName, away: pick.awayName, kickoff: pick.date.toISOString(),
       probability: pick.probability, reliability: pick.reliability.score,
+      homeExpected: pick.homeExpected, awayExpected: pick.awayExpected,
+      homeDrawRate: pick.homeDrawRate, awayDrawRate: pick.awayDrawRate,
+      homeMatches: pick.home.matches, awayMatches: pick.away.matches,
+      modelVersion: "poisson-v1",
       status: "pending", recordedAt: new Date().toISOString()
     });
     known.add(key);
@@ -499,16 +505,29 @@ async function updateShadowHistory(completed, candidates) {
   await writeFile(SHADOW_HISTORY_PATH, JSON.stringify(history, null, 2) + "\n", "utf8");
   const settled = history.observations.filter(item => item.status === "settled");
   const wins = settled.filter(item => item.actualDraw).length;
+  const bands = SHADOW_PROBABILITY_BANDS.map(band => {
+    const sample = settled.filter(item =>
+      item.probability >= band.min && item.probability < band.max
+    );
+    return {
+      label: band.label,
+      count: sample.length,
+      meanProbability: sample.length ? average(sample.map(item => item.probability), null) : null,
+      drawRate: sample.length ? average(sample.map(item => item.actualDraw ? 1 : 0), null) : null,
+      brier: sample.length ? average(sample.map(item => item.brier), null) : null
+    };
+  });
   return { total: history.observations.length,
     pending: history.observations.filter(item => item.status === "pending").length,
     settled: settled.length, wins,
     hitRate: settled.length ? wins / settled.length * 100 : null,
-    brier: settled.length ? average(settled.map(item => item.brier), null) : null };
+    brier: settled.length ? average(settled.map(item => item.brier), null) : null,
+    bands };
 }
 function formatShadowReport(candidates, stats) {
   const lines = [
     "🧪 Теневое наблюдение (НЕ прогноз и НЕ рекомендация к ставке)",
-    "Новые кандидаты ниже рабочего порога 45%: " + candidates.length,
+    "Новые кандидаты для проверки модели (не прогнозы): " + candidates.length,
     ...candidates.map((pick, index) => (index + 1) + ". " + pick.homeName + " — " +
       pick.awayName + " | " + formatDate(pick.date) + " | ничья " +
       (pick.probability * 100).toFixed(1).replace(".", ",") + "% | покрытие " +
@@ -516,10 +535,19 @@ function formatShadowReport(candidates, stats) {
     "В базе наблюдений: " + stats.total + " | ожидают результата: " +
       stats.pending + " | завершено: " + stats.settled
   ];
-  if (stats.hitRate !== null) lines.push("Доля ничьих: " + stats.wins + "/" +
-    stats.settled + " (" + stats.hitRate.toFixed(1).replace(".", ",") +
-    "%) | Brier: " + stats.brier.toFixed(4));
-  else lines.push("Метрики появятся после завершения первых наблюдаемых матчей.");
+  if (stats.hitRate !== null) {
+    lines.push("Доля ничьих: " + stats.wins + "/" +
+      stats.settled + " (" + stats.hitRate.toFixed(1).replace(".", ",") +
+      "%) | Brier: " + stats.brier.toFixed(4));
+    lines.push("Калибровка по диапазонам (малая выборка пока ненадёжна):");
+    for (const band of stats.bands) {
+      if (!band.count) continue;
+      lines.push(band.label + ": " + band.count + " матчей | средняя оценка " +
+        (band.meanProbability * 100).toFixed(1).replace(".", ",") + "% | фактические ничьи " +
+        (band.drawRate * 100).toFixed(1).replace(".", ",") + "% | Brier " +
+        band.brier.toFixed(4) + (band.count < 20 ? " ⚠️ мало данных" : ""));
+    }
+  } else lines.push("Метрики появятся после завершения первых наблюдаемых матчей.");
   return lines.join("\n");
 }
 
@@ -676,7 +704,7 @@ function formatDiagnostics(stats) {
       (stats.bestProbability === null ? "н/д" :
         (stats.bestProbability * 100).toFixed(1).replace(".", ",") + "%"),
     "Прошли оба фильтра: " + stats.passed
-  ].join("\\n");
+  ].join("\n");
 }
 
 function formatHistoryStats(stats) {
@@ -694,7 +722,7 @@ function formatHistoryStats(stats) {
 
 function formatDate(date) {
   return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: "Europe/Riga",
+    timeZone: "Asia/Tashkent",
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -709,7 +737,7 @@ function formatPick(pick, index) {
   const valueOdds = (1 / (pick.probability * 0.95)).toFixed(2);
   return [
     (index + 1) + ". " + pick.homeName + " — " + pick.awayName,
-    "🏆 " + pick.leagueName + " | " + formatDate(pick.date) + " (Рига)",
+    "🏆 " + pick.leagueName + " | " + formatDate(pick.date) + " (Ташкент)",
     "📊 Расчётная вероятность ничьей: " + percent + "%",
     (pick.probability < 0.50
       ? "⚠️ Диапазон 45–49%: низкая вероятность, только кандидат для наблюдения"
@@ -782,11 +810,7 @@ async function main() {
     .filter(pick => pick.probability >= MIN_DRAW_PROBABILITY)
     .filter(pick => pick.reliability.score >= MIN_DATA_RELIABILITY)
     .sort((a, b) => b.probability - a.probability);
-  const shadowCandidates = analysable
-    .filter(pick => pick.probability < MIN_DRAW_PROBABILITY)
-    .filter(pick => pick.reliability.score >= MIN_DATA_RELIABILITY)
-    .sort((a, b) => b.probability - a.probability)
-    .slice(0, MAX_SHADOW_CANDIDATES);
+  const shadowCandidates = selectShadowCandidates(analysable);
   const diagnostics = {
     upcoming: upcoming.length,
     analysable: analysable.length,
