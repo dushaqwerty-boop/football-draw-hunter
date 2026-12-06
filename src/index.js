@@ -23,9 +23,10 @@ const LEAGUES = [
 ];
 
 const MAX_PICKS = 3;
-const MIN_DRAW_PROBABILITY = 0.45;
+const MIN_DRAW_PROBABILITY = 0.30;
 const MIN_DATA_RELIABILITY = 55;
-const MIN_EXPECTED_VALUE = 0.03;
+const MIN_EXPECTED_VALUE = 0.08;
+const MIN_BOOKMAKERS = 3;
 const MODEL_VERSION = "poisson-v2";
 const REQUEST_TIMEOUT_MS = 15000;
 
@@ -228,7 +229,7 @@ function attachOdds(pick, oddsEvents) {
   const quotes = oddsEvents.filter(event => oddsEventMatchesPick(event, pick))
     .flatMap(bookmakerDrawQuotes);
   const uniqueQuotes = [...new Map(quotes.map(item => [item.bookmaker, item])).values()];
-  if (uniqueQuotes.length < 2) return { ...pick, odds: null };
+  if (uniqueQuotes.length < MIN_BOOKMAKERS) return { ...pick, odds: null };
   const best = uniqueQuotes.reduce((a, b) => b.drawOdds > a.drawOdds ? b : a);
   const marketValues = uniqueQuotes.map(item => item.noVigDrawProbability).sort((a, b) => a - b);
   const middle = Math.floor(marketValues.length / 2);
@@ -324,10 +325,9 @@ async function updateForecastHistory(completed, picks) {
 const SHADOW_HISTORY_PATH = "data/shadow-history.json";
 const MAX_SHADOW_PER_BAND = 3;
 const SHADOW_PROBABILITY_BANDS = [
-  { min: 0.25, max: 0.30, label: "25–30%" },
-  { min: 0.30, max: 0.35, label: "30–35%" },
-  { min: 0.35, max: 0.40, label: "35–40%" },
-  { min: 0.40, max: MIN_DRAW_PROBABILITY, label: "40–45%" }
+  { min: 0.15, max: 0.20, label: "15–20%" },
+  { min: 0.20, max: 0.25, label: "20–25%" },
+  { min: 0.25, max: MIN_DRAW_PROBABILITY, label: "25–30%" }
 ];
 
 function selectShadowCandidates(analysable) {
@@ -615,11 +615,13 @@ function formatPick(pick, index) {
     (index + 1) + ". " + pick.homeName + " — " + pick.awayName,
     "🏆 " + pick.leagueName + " | " + formatDate(pick.date) + " (Ташкент)",
     "📊 Расчётная вероятность ничьей: " + percent + "%",
-    (pick.probability < 0.50
-      ? "⚠️ Диапазон 45–49%: низкая вероятность, только кандидат для наблюдения"
-      : pick.probability < 0.60
-        ? "🟡 Диапазон 50–59%: умеренный кандидат, не гарантия"
-        : "🟢 Диапазон 60%+: повышенный модельный показатель, не гарантия"),
+    (pick.probability < 0.35
+      ? "⚠️ Диапазон 30–34%: исследовательский кандидат, базовая вероятность невысока"
+      : pick.probability < 0.45
+        ? "🟡 Диапазон 35–44%: более сильный кандидат, модель ещё проверяется"
+        : pick.probability < 0.60
+          ? "🟡 Диапазон 45–59%: повышенный модельный показатель, не гарантия"
+          : "🟢 Диапазон 60%+: повышенный модельный показатель, не гарантия"),
     "⚽ Ожидаемые голы модели: " + xg,
     "🧾 Покрытие данными: " + pick.reliability.score + "/100 (" + pick.reliability.label + ")",
     "📐 Справедливый коэффициент модели: " + fairOdds,
@@ -727,8 +729,9 @@ async function main() {
     oddsStatus = "котировки найдены для " + evaluated.filter(pick => pick.odds).length +
       " из " + evaluated.length + " кандидатов";
     console.log(oddsStatus);
-    console.log("Прогнозов с расчётным перевесом не менее " +
-      (MIN_EXPECTED_VALUE * 100).toFixed(0) + "%: " + picks.length);
+    console.log("Кандидатов с расчётным перевесом не менее " +
+      (MIN_EXPECTED_VALUE * 100).toFixed(0) + "% и минимум " +
+      MIN_BOOKMAKERS + " букмекерами: " + picks.length);
   } else if (ODDS_API_KEY) {
     oddsStatus = "нет кандидатов для проверки";
   } else {
@@ -758,7 +761,8 @@ async function main() {
       ? "Статистические кандидаты есть (" + statisticalCandidates.length +
         "), но ни у одного не подтверждён расчётный перевес не менее " +
         (MIN_EXPECTED_VALUE * 100).toFixed(0) +
-        "% по доступной котировке. Это не сигнал к ставке."
+        "% по свежим котировкам минимум " + MIN_BOOKMAKERS +
+        " букмекеров. Это не сигнал к ставке."
       : "Сегодня сильных кандидатов по заданным критериям нет.";
     await sendTelegram(header + reason + "\n\n" + formatDiagnostics(diagnostics) +
       "\n\n" + formatHistoryStats(historyStats) + "\n\n" + formatShadowReport(shadowCandidates, shadowStats) + "\n\n" +
@@ -766,7 +770,8 @@ async function main() {
       "Бот не будет выдавать матч без подтверждённой ценовой выгоды за готовый прогноз. Попробуем снова при следующем запуске.\n\n" +
       "Фильтры: вероятность ничьей от " + (MIN_DRAW_PROBABILITY * 100).toFixed(1) +
       "%; покрытие данных от " + MIN_DATA_RELIABILITY +
-      "/100; расчётный перевес от " + (MIN_EXPECTED_VALUE * 100).toFixed(0) + "%.");
+      "/100; расчётный перевес от " + (MIN_EXPECTED_VALUE * 100).toFixed(0) +
+      "%; котировки минимум " + MIN_BOOKMAKERS + " букмекеров.");
     return;
   }
 
