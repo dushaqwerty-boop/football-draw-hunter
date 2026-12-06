@@ -12,7 +12,7 @@ Telegram-бот с аналитикой футбольных матчей и к�
 - Saves every sent pick with its original probability and quoted odds in `data/forecast-history.json`.
 - Checks completed fixtures automatically and calculates hit rate and simulated flat-stake ROI (1 unit per pick).
 - Runs a rolling historical validation over the most recent 270 days, preceded by a 95-day warm-up history window.
-- Records up to three shadow observations in each 5-point probability band from 15% to 30%, then settles them against final scores. These are research observations, not public picks or betting recommendations.
+- Records up to three shadow observations in each 5-point probability band from 15% to 50%, then settles them against final scores. These are research observations, not public picks or betting recommendations.
 - Shows both published-pick statistics and shadow-model validation in the Telegram `/stats` command.
 - Keeps shadow-model metrics separated by model version so historical observations from `poisson-v1` are not mixed with `poisson-v2`.
 - Rejects missing, malformed or stale bookmaker quotes and uses the median no-vig market probability across distinct bookmakers.
