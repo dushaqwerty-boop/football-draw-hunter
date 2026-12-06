@@ -128,8 +128,13 @@
       "kickoff": "2026-12-06T14:30:00.000Z",
       "probability": 0.3808884332618734,
       "reliability": 100,
-      "status": "pending",
-      "recordedAt": "2026-11-26T16:42:19.177Z"
+      "status": "settled",
+      "recordedAt": "2026-11-26T16:42:19.177Z",
+      "homeScore": 0,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-06T19:00:33.023Z",
+      "brier": 0.14507599859268458
     },
     {
       "eventId": "401879212",
@@ -140,8 +145,13 @@
       "kickoff": "2026-12-06T14:00:00.000Z",
       "probability": 0.3130019489177275,
       "reliability": 95,
-      "status": "pending",
-      "recordedAt": "2026-11-26T16:42:19.177Z"
+      "status": "settled",
+      "recordedAt": "2026-11-26T16:42:19.177Z",
+      "homeScore": 2,
+      "awayScore": 2,
+      "actualDraw": true,
+      "settledAt": "2026-12-06T19:00:33.023Z",
+      "brier": 0.4719663221908407
     },
     {
       "eventId": "401882781",
@@ -549,7 +559,64 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-06T15:09:11.897Z"
+    },
+    {
+      "eventId": "401888364",
+      "leagueId": "tur.1",
+      "league": "Турция — Суперлига",
+      "home": "Çorum FK",
+      "away": "Amed SFK",
+      "kickoff": "2026-12-11T17:00:00.000Z",
+      "probability": 0.1992293313507221,
+      "reliability": 90,
+      "homeExpected": 1.5100969879032669,
+      "awayExpected": 2.251047819673383,
+      "homeDrawRate": 0.12880143112701253,
+      "awayDrawRate": 0.2826475849731664,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-06T19:00:33.024Z"
+    },
+    {
+      "eventId": "401937453",
+      "leagueId": "arg.1",
+      "league": "Аргентина — Примера",
+      "home": "River Plate",
+      "away": "Independiente",
+      "kickoff": "2026-12-06T22:00:00.000Z",
+      "probability": 0.2894952585201396,
+      "reliability": 93,
+      "homeExpected": 1.2614410536976088,
+      "awayExpected": 0.80914928342527,
+      "homeDrawRate": 0.17993079584775087,
+      "awayDrawRate": 0.35640138408304495,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-06T19:00:33.024Z"
+    },
+    {
+      "eventId": "401882778",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Sevilla",
+      "away": "Málaga",
+      "kickoff": "2026-12-07T20:00:00.000Z",
+      "probability": 0.28690850553746716,
+      "reliability": 93,
+      "homeExpected": 1.2258976606753738,
+      "awayExpected": 0.8674227387242149,
+      "homeDrawRate": 0.21681552202032647,
+      "awayDrawRate": 0.26327599102468213,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-06T19:00:33.024Z"
     }
   ],
-  "updatedAt": "2026-12-06T15:28:37.976Z"
+  "updatedAt": "2026-12-06T19:00:33.965Z"
 }
