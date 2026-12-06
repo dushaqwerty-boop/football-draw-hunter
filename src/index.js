@@ -323,6 +323,13 @@ async function updateForecastHistory(completed, picks) {
       reliability: pick.reliability.score,
       drawOdds: pick.odds?.bestDrawOdds ?? null,
       bookmaker: pick.odds?.bestBookmaker ?? null,
+      marketProbability: pick.odds?.marketProbability ?? null,
+      marketEdge: pick.odds?.edge ?? null,
+      expectedValue: pick.odds?.expectedValue ?? null,
+      bookmakerCount: pick.odds?.bookmakerCount ?? 0,
+      oddsUpdatedAt: pick.odds?.updatedAt ?? null,
+      kind: pick.odds ? "value" : "watchlist",
+      modelVersion: MODEL_VERSION,
       status: "pending",
       recordedAt: new Date().toISOString()
     });
@@ -332,15 +339,21 @@ async function updateForecastHistory(completed, picks) {
   history.updatedAt = new Date().toISOString();
   await writeFile(HISTORY_PATH, JSON.stringify(history, null, 2) + "\n", "utf8");
 
-  const settled = history.predictions.filter(item => item.status === "settled");
+  const currentModelPredictions = history.predictions.filter(item =>
+    item.modelVersion === MODEL_VERSION
+  );
+  const settled = currentModelPredictions.filter(item => item.status === "settled");
   const wins = settled.filter(item => item.actualDraw).length;
   const quoted = settled.filter(item => Number.isFinite(item.profitUnits));
   const profit = quoted.reduce((sum, item) => sum + item.profitUnits, 0);
   const roi = quoted.length ? profit / quoted.length * 100 : null;
   return {
     total: history.predictions.length,
+    currentModelTotal: currentModelPredictions.length,
+    valuePicks: currentModelPredictions.filter(item => item.kind === "value").length,
+    watchlistPicks: currentModelPredictions.filter(item => item.kind === "watchlist").length,
     settled: settled.length,
-    pending: history.predictions.filter(item => item.status === "pending").length,
+    pending: currentModelPredictions.filter(item => item.status === "pending").length,
     wins,
     hitRate: settled.length ? wins / settled.length * 100 : null,
     quotedSettled: quoted.length,
@@ -606,7 +619,10 @@ function formatDiagnostics(stats) {
 function formatHistoryStats(stats) {
   return [
     "📚 История прогнозов",
-    "Всего записано: " + stats.total + " | ожидают результата: " + stats.pending,
+    "Всего записано: " + stats.total + " | модель " + MODEL_VERSION +
+      ": " + stats.currentModelTotal + " (ценовые сигналы: " + stats.valuePicks +
+      ", watchlist: " + stats.watchlistPicks + ")",
+    "Ожидают результата по текущей модели: " + stats.pending,
     "Завершено: " + stats.settled +
       (stats.hitRate === null ? "" : " | ничьи: " + stats.wins +
         " (" + stats.hitRate.toFixed(1).replace(".", ",") + "%)"),
