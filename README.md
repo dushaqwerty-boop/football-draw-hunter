@@ -11,9 +11,11 @@ Telegram-бот с аналитикой футбольных матчей и к�
 - Sends up to three candidates only when the model estimate is at least 60%, data coverage is at least 55/100, and a bookmaker quote shows estimated value of at least 3%.
 - Saves every sent pick with its original probability and quoted odds in `data/forecast-history.json`.
 - Checks completed fixtures automatically and calculates hit rate and simulated flat-stake ROI (1 unit per pick).
-- Runs a rolling historical validation: the most recent 60 days are the test period, with up to 120 earlier days used only as prior match history.
+- Runs a rolling historical validation over the most recent 270 days, preceded by a 95-day warm-up history window.
+- Records up to three shadow observations in each 5-point probability band from 25% to 45%, then settles them against final scores. These are research observations, not public picks or betting recommendations.
+- Shows both published-pick statistics and shadow-model validation in the Telegram `/stats` command.
 
-The 60% figure is a raw model estimate, not a calibrated probability or guarantee. The rolling test reports how often selected historical fixtures actually ended in a draw and the Brier score; a small sample is not reliable evidence. Simulated ROI uses the odds saved when a pick was first recorded and a flat 1-unit stake; it does not represent actual betting activity. Check team news, lineups, motivation and market odds independently. ESPN's feed is unofficial and may change.
+The 45% threshold is a raw model estimate, not a calibrated probability or guarantee. Shadow observations are collected to evaluate calibration; they must not be interpreted as picks. The rolling test reports how often selected historical fixtures actually ended in a draw and the Brier score; a small sample is not reliable evidence. Simulated ROI uses the odds saved when a pick was first recorded and a flat 1-unit stake; it does not represent actual betting activity. Check team news, lineups, motivation and market odds independently. ESPN's feed is unofficial and may change.
 
 ## GitHub Actions secrets
 
