@@ -13,13 +13,20 @@ const LEAGUES = [
   { id: "ned.1", name: "Нидерланды — Эредивизи", oddsKey: "soccer_netherlands_eredivisie" },
   { id: "por.1", name: "Португалия — Примейра", oddsKey: "soccer_portugal_primeira_liga" },
   { id: "uefa.champions", name: "Лига чемпионов", oddsKey: "soccer_uefa_champs_league" },
-  { id: "uefa.europa", name: "Лига Европы", oddsKey: "soccer_uefa_europa_league" }
+  { id: "uefa.europa", name: "Лига Европы", oddsKey: "soccer_uefa_europa_league" },
+  { id: "sco.1", name: "Шотландия — Премьершип", oddsKey: "soccer_spl" },
+  { id: "bel.1", name: "Бельгия — Про-лига", oddsKey: "soccer_belgium_first_div" },
+  { id: "tur.1", name: "Турция — Суперлига", oddsKey: "soccer_turkey_super_league" },
+  { id: "usa.1", name: "США — MLS", oddsKey: "soccer_usa_mls" },
+  { id: "bra.1", name: "Бразилия — Серия A", oddsKey: "soccer_brazil_campeonato" },
+  { id: "arg.1", name: "Аргентина — Примера", oddsKey: "soccer_argentina_primera_division" }
 ];
 
 const MAX_PICKS = 3;
 const MIN_DRAW_PROBABILITY = 0.45;
 const MIN_DATA_RELIABILITY = 55;
 const MIN_EXPECTED_VALUE = 0.03;
+const MODEL_VERSION = "poisson-v2";
 const REQUEST_TIMEOUT_MS = 15000;
 
 if (!TOKEN || !CHAT_ID) {
@@ -200,12 +207,18 @@ function bookmakerDrawQuotes(event) {
     if (!draw || !home || !away) continue;
     const prices = [draw, home, away].map(item => Number(item.price));
     if (prices.some(price => !Number.isFinite(price) || price <= 1)) continue;
+    const updatedAt = market.last_update || bookmaker.last_update || null;
+    const updatedMs = updatedAt ? Date.parse(updatedAt) : NaN;
+    const ageMs = Date.now() - updatedMs;
+    // Do not calculate value from missing, malformed, or stale market snapshots.
+    if (!Number.isFinite(updatedMs) || ageMs < -5 * 60 * 1000 ||
+        ageMs > 6 * 60 * 60 * 1000) continue;
     const inverseTotal = prices.reduce((sum, price) => sum + 1 / price, 0);
     quotes.push({
       bookmaker: bookmaker.title || bookmaker.key,
       drawOdds: prices[0],
       noVigDrawProbability: (1 / prices[0]) / inverseTotal,
-      updatedAt: market.last_update || bookmaker.last_update || null
+      updatedAt
     });
   }
   return quotes;
@@ -214,15 +227,20 @@ function bookmakerDrawQuotes(event) {
 function attachOdds(pick, oddsEvents) {
   const quotes = oddsEvents.filter(event => oddsEventMatchesPick(event, pick))
     .flatMap(bookmakerDrawQuotes);
-  if (!quotes.length) return { ...pick, odds: null };
-  const best = quotes.reduce((a, b) => b.drawOdds > a.drawOdds ? b : a);
-  const marketProbability = average(quotes.map(item => item.noVigDrawProbability), pick.probability);
+  const uniqueQuotes = [...new Map(quotes.map(item => [item.bookmaker, item])).values()];
+  if (uniqueQuotes.length < 2) return { ...pick, odds: null };
+  const best = uniqueQuotes.reduce((a, b) => b.drawOdds > a.drawOdds ? b : a);
+  const marketValues = uniqueQuotes.map(item => item.noVigDrawProbability).sort((a, b) => a - b);
+  const middle = Math.floor(marketValues.length / 2);
+  const marketProbability = marketValues.length % 2
+    ? marketValues[middle]
+    : (marketValues[middle - 1] + marketValues[middle]) / 2;
   return {
     ...pick,
     odds: {
       bestBookmaker: best.bookmaker,
       bestDrawOdds: best.drawOdds,
-      bookmakerCount: quotes.length,
+      bookmakerCount: uniqueQuotes.length,
       marketProbability,
       edge: pick.probability - marketProbability,
       expectedValue: pick.probability * best.drawOdds - 1,
@@ -353,14 +371,15 @@ async function updateShadowHistory(completed, candidates) {
       homeExpected: pick.homeExpected, awayExpected: pick.awayExpected,
       homeDrawRate: pick.homeDrawRate, awayDrawRate: pick.awayDrawRate,
       homeMatches: pick.home.matches, awayMatches: pick.away.matches,
-      modelVersion: "poisson-v1",
+      modelVersion: MODEL_VERSION,
       status: "pending", recordedAt: new Date().toISOString()
     });
     known.add(key);
   }
   history.updatedAt = new Date().toISOString();
   await writeFile(SHADOW_HISTORY_PATH, JSON.stringify(history, null, 2) + "\n", "utf8");
-  const settled = history.observations.filter(item => item.status === "settled");
+  const currentModel = history.observations.filter(item => item.modelVersion === MODEL_VERSION);
+  const settled = currentModel.filter(item => item.status === "settled");
   const wins = settled.filter(item => item.actualDraw).length;
   const bands = SHADOW_PROBABILITY_BANDS.map(band => {
     const sample = settled.filter(item =>
@@ -374,8 +393,8 @@ async function updateShadowHistory(completed, candidates) {
       brier: sample.length ? average(sample.map(item => item.brier), null) : null
     };
   });
-  return { total: history.observations.length,
-    pending: history.observations.filter(item => item.status === "pending").length,
+  return { total: currentModel.length,
+    pending: currentModel.filter(item => item.status === "pending").length,
     settled: settled.length, wins,
     hitRate: settled.length ? wins / settled.length * 100 : null,
     brier: settled.length ? average(settled.map(item => item.brier), null) : null,
@@ -383,7 +402,7 @@ async function updateShadowHistory(completed, candidates) {
 }
 function formatShadowReport(candidates, stats) {
   const lines = [
-    "🧪 Теневое наблюдение (НЕ прогноз и НЕ рекомендация к ставке)",
+    "🧪 Теневое наблюдение модели " + MODEL_VERSION + " (НЕ прогноз и НЕ рекомендация к ставке)",
     "Новые кандидаты для проверки модели (не прогнозы): " + candidates.length,
     ...candidates.map((pick, index) => (index + 1) + ". " + pick.homeName + " — " +
       pick.awayName + " | " + formatDate(pick.date) + " | ничья " +
@@ -620,6 +639,10 @@ function formatPick(pick, index) {
       " | " + pick.awayName + " " + (pick.away.form || "н/д"),
     "Сыграно в выборке: " + pick.home.matches + " / " + pick.away.matches +
       " | дома/в гостях: " + pick.home.venueMatches + " / " + pick.away.venueMatches,
+    "Личные встречи в истории: " + (pick.headToHeadMatches ?? 0) +
+      " | ничьи в H2H с поправкой на базовый уровень: " +
+      (pick.headToHeadDrawRate === undefined ? "н/д" :
+        (pick.headToHeadDrawRate * 100).toFixed(1).replace(".", ",") + "%"),
     pick.link
   ].filter(Boolean).join("\n");
 }
@@ -723,7 +746,8 @@ async function main() {
       (pick.odds ? "; EV " + (pick.odds.expectedValue * 100).toFixed(1) + "%" : ""));
   }
 
-  const header = "⚽ X-FACTOR | ПРОГНОЗЫ НА НИЧЬЮ\n" +
+  const header = "⚽ X-FACTOR | " +
+    (ODDS_API_KEY ? "ПРОВЕРКА РЫНОЧНОЙ ЦЕННОСТИ" : "СТАТИСТИЧЕСКИЙ WATCHLIST") + "\n" +
     "Анализ на ближайшие 10 дней\n" +
     "Турниров проверено: " + LEAGUES.length + "\n" +
     "Завершённых матчей в базе: " + completed.length + "\n" +
@@ -750,7 +774,7 @@ async function main() {
   const footer = "\n\nℹ️ Покрытие данными показывает полноту выборки, а не шанс прохода прогноза. " +
     "Справедливый коэффициент = 1 / вероятность модели; ориентир от 5% запаса — только фильтр, не live-коэффициент букмекера. " +
     "Сравни его с актуальным коэффициентом и учитывай маржу букмекера.\n" +
-    "⚠️ Модель не откалибрована и не гарантирует результат. Проверяй составы, травмы и мотивацию.";
+    "⚠️ Модель " + MODEL_VERSION + " проходит проверку и пока не считается откалиброванной. Проверяй составы, травмы и мотивацию.";
   await sendTelegram(header + "Найдено кандидатов: " + picks.length + "\n\n" + body +
     "\n\n" + formatDiagnostics(diagnostics) + "\n\n" +
     formatHistoryStats(historyStats) + "\n\n" + formatShadowReport(shadowCandidates, shadowStats) + "\n\n" + formatBacktest(backtestStats) + footer);
