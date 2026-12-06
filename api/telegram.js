@@ -54,8 +54,21 @@ async function readForecastHistory() {
   return Array.isArray(data.predictions) ? data.predictions : [];
 }
 
-function formatStats(predictions) {
+async function readShadowHistory() {
+  const url = "https://raw.githubusercontent.com/dushaqwerty-boop/football-draw-hunter/main/data/shadow-history.json";
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error("Не удалось загрузить теневую историю (HTTP " + response.status + ")");
+  const data = await response.json();
+  return Array.isArray(data.observations) ? data.observations : [];
+}
+
+function formatStats(predictions, observations = []) {
   const settled = predictions.filter(item => item.status === "settled");
+  const settledShadow = observations.filter(item => item.status === "settled");
+  const shadowWins = settledShadow.filter(item => item.actualDraw).length;
+  const shadowBrier = settledShadow.length
+    ? settledShadow.reduce((sum, item) => sum + (Number.isFinite(item.brier) ? item.brier : 0), 0) / settledShadow.length
+    : null;
   const pending = predictions.filter(item => item.status === "pending");
   const wins = settled.filter(item => item.actualDraw).length;
   const priced = settled.filter(item => Number.isFinite(item.profitUnits));
@@ -71,7 +84,13 @@ function formatStats(predictions) {
     "Точность: " + (settled.length ? (wins / settled.length * 100).toFixed(1).replace(".", ",") + "%" : "пока нет данных"),
     "ROI по прогнозам с сохранённым коэффициентом: " + roi,
     "",
-    "Статистика отражает только сохранённые прогнозы и не гарантирует будущую доходность."
+    "🧪 Теневые наблюдения модели (не прогнозы): " + observations.length,
+    "Завершено наблюдений: " + settledShadow.length +
+      (settledShadow.length ? " | ничьи: " + shadowWins + " (" +
+        (shadowWins / settledShadow.length * 100).toFixed(1).replace(".", ",") +
+        "%) | Brier: " + (shadowBrier === null ? "н/д" : shadowBrier.toFixed(4)) : ""),
+    "",
+    "Статистика не гарантирует будущую доходность. Теневые наблюдения не являются рекомендациями к ставке."
   ].join("\n");
 }
 
@@ -85,7 +104,7 @@ function formatHistory(predictions) {
       const status = item.status === "settled"
         ? (item.actualDraw ? "✅ Ничья" : "❌ Не ничья")
         : "⏳ Ожидает результата";
-      const date = item.kickoff ? new Date(item.kickoff).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Riga" }) : "дата не указана";
+      const date = item.kickoff ? new Date(item.kickoff).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }) : "дата не указана";
       const probability = Number.isFinite(item.probability) ? (item.probability * 100).toFixed(1).replace(".", ",") + "%" : "н/д";
       return (index + 1) + ". " + item.home + " — " + item.away + "\n" +
         "   " + date + " | вероятность: " + probability + "\n" +
@@ -266,7 +285,12 @@ export default async function handler(req, res) {
     } else if (command === "/stats" || command === "/history") {
       try {
         const predictions = await readForecastHistory();
-        replyText = command === "/stats" ? formatStats(predictions) : formatHistory(predictions);
+        if (command === "/stats") {
+          const observations = await readShadowHistory();
+          replyText = formatStats(predictions, observations);
+        } else {
+          replyText = formatHistory(predictions);
+        }
       } catch (error) {
         console.error("Forecast history read failed:", error.message);
         replyText = "⚠️ Не удалось загрузить историю прогнозов. Попробуй немного позже.";
