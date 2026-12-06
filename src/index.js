@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { average, analyseMatch } from "./model.js";
 const TOKEN = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
 const CHAT_ID = (process.env.TELEGRAM_CHAT_ID || "").trim();
 const ODDS_API_KEY = (process.env.ODDS_API_KEY || "").trim();
@@ -15,7 +16,6 @@ const LEAGUES = [
   { id: "uefa.europa", name: "Лига Европы", oddsKey: "soccer_uefa_europa_league" }
 ];
 
-const FORM_SIZE = 8;
 const MAX_PICKS = 3;
 const MIN_DRAW_PROBABILITY = 0.45;
 const MIN_DATA_RELIABILITY = 55;
@@ -156,149 +156,6 @@ async function getLeagueEvents(league, from, to) {
   }
   return all.filter(event => event.date >= from && event.date <= to);
 }
-
-function average(values, fallback) {
-  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : fallback;
-}
-
-function teamForm(teamId, side, results, adjustForOpponents = false) {
-  const matches = results
-    .filter(match => match.completed &&
-      (match.homeId === teamId || match.awayId === teamId) &&
-      Number.isFinite(match.homeScore) && Number.isFinite(match.awayScore))
-    .sort((a, b) => b.date - a.date)
-    .slice(0, FORM_SIZE);
-
-  const all = matches.map(match => {
-    const isHome = match.homeId === teamId;
-    let scored = isHome ? match.homeScore : match.awayScore;
-    let conceded = isHome ? match.awayScore : match.homeScore;
-    if (adjustForOpponents) {
-      const opponentId = isHome ? match.awayId : match.homeId;
-      const opponentHistory = results.filter(prior =>
-        prior.completed && prior.date < match.date &&
-        (prior.homeId === opponentId || prior.awayId === opponentId) &&
-        Number.isFinite(prior.homeScore) && Number.isFinite(prior.awayScore)
-      );
-      if (opponentHistory.length >= 3) {
-        const opponentScored = average(opponentHistory.map(prior =>
-          prior.homeId === opponentId ? prior.homeScore : prior.awayScore), 1.25);
-        const opponentConceded = average(opponentHistory.map(prior =>
-          prior.homeId === opponentId ? prior.awayScore : prior.homeScore), 1.25);
-        const leagueGoals = average(results.filter(prior =>
-          prior.completed && prior.date < match.date &&
-          Number.isFinite(prior.homeScore) && Number.isFinite(prior.awayScore)
-        ).flatMap(prior => [prior.homeScore, prior.awayScore]), 1.25);
-        const attackFactor = Math.max(0.75, Math.min(1.25, leagueGoals / Math.max(0.4, opponentConceded)));
-        const defenceFactor = Math.max(0.75, Math.min(1.25, leagueGoals / Math.max(0.4, opponentScored)));
-        scored *= attackFactor;
-        conceded *= defenceFactor;
-      }
-    }
-    return { scored, conceded, venue: isHome ? "home" : "away" };
-  });
-
-  const venueMatches = all.filter(match => match.venue === side);
-  return {
-    matches: all.length,
-    venueMatches: venueMatches.length,
-    scored: average(all.map(match => match.scored), 1.25),
-    conceded: average(all.map(match => match.conceded), 1.25),
-    venueScored: average(venueMatches.map(match => match.scored), average(all.map(match => match.scored), 1.25)),
-    venueConceded: average(venueMatches.map(match => match.conceded), average(all.map(match => match.conceded), 1.25)),
-    form: all.slice(0, 5).map(match => match.scored > match.conceded ? "В" : match.scored < match.conceded ? "П" : "Н").join("")
-  };
-}
-
-function poisson(lambda, goals) {
-  let probability = Math.exp(-lambda);
-  for (let i = 1; i <= goals; i++) probability *= lambda / i;
-  return probability;
-}
-
-function drawProbability(homeExpected, awayExpected) {
-  let probability = 0;
-  for (let goals = 0; goals <= 8; goals++) {
-    probability += poisson(homeExpected, goals) * poisson(awayExpected, goals);
-  }
-  return probability;
-}
-
-function dataReliability(home, away) {
-  // This is a data-coverage indicator, not a calibrated probability of a correct prediction.
-  const matchCoverage = (home.matches / FORM_SIZE + away.matches / FORM_SIZE) / 2;
-  const venueCoverage = (
-    Math.min(home.venueMatches, 4) / 4 +
-    Math.min(away.venueMatches, 4) / 4
-  ) / 2;
-  const score = Math.round(100 * (0.6 * matchCoverage + 0.4 * venueCoverage));
-  return {
-    score,
-    label: score >= 75 ? "повышенная" : score >= 55 ? "средняя" : "низкая"
-  };
-}
-
-function venueDrawRate(teamId, side, results, leagueRate) {
-  const matches = results
-    .filter(match => match.completed &&
-      Number.isFinite(match.homeScore) && Number.isFinite(match.awayScore) &&
-      (side === "home"
-        ? match.homeId === teamId
-        : match.awayId === teamId))
-    .sort((a, b) => b.date - a.date)
-    .slice(0, 10);
-  const draws = matches.filter(match => match.homeScore === match.awayScore).length;
-  // Bayesian shrinkage prevents tiny venue samples from dominating the estimate.
-  const priorMatches = 6;
-  return {
-    matches: matches.length,
-    rate: (draws + leagueRate * priorMatches) / (matches.length + priorMatches)
-  };
-}
-
-function analyseMatch(match, results, adjustForOpponents = false) {
-  const home = teamForm(match.homeId, "home", results, adjustForOpponents);
-  const away = teamForm(match.awayId, "away", results, adjustForOpponents);
-
-  if (home.matches < 4 || away.matches < 4) return null;
-
-  // Expected goals blend each team's venue-specific attack with its opponent's venue-specific defence.
-  const homeExpected = Math.min(3.2, Math.max(0.2, (home.venueScored + away.venueConceded) / 2));
-  const awayExpected = Math.min(3.2, Math.max(0.2, (away.venueScored + home.venueConceded) / 2));
-  const poissonProbability = drawProbability(homeExpected, awayExpected);
-  const goalGap = Math.abs(homeExpected - awayExpected);
-  const totalExpected = homeExpected + awayExpected;
-
-  // Small transparent penalties for one-sided or high-scoring match profiles.
-  const adjustedPoisson = poissonProbability
-    - Math.max(0, goalGap - 0.35) * 0.025
-    - Math.max(0, totalExpected - 2.5) * 0.018;
-
-  const leagueRate = average(
-    results.map(result => result.homeScore === result.awayScore ? 1 : 0),
-    0.26
-  );
-  const homeDrawProfile = venueDrawRate(match.homeId, "home", results, leagueRate);
-  const awayDrawProfile = venueDrawRate(match.awayId, "away", results, leagueRate);
-  const venueDrawSignal = (homeDrawProfile.rate + awayDrawProfile.rate) / 2;
-
-  // Blend a modest venue-specific historical signal with the goal model.
-  // Rates are shrunk toward the league baseline to limit small-sample noise.
-  const probability = 0.85 * adjustedPoisson + 0.15 * venueDrawSignal;
-
-  return {
-    ...match,
-    home,
-    away,
-    homeExpected,
-    awayExpected,
-    homeDrawRate: homeDrawProfile.rate,
-    awayDrawRate: awayDrawProfile.rate,
-    probability: Math.max(0, Math.min(1, probability)),
-    reliability: dataReliability(home, away)
-  };
-}
-
 
 function normalizeTeamName(name) {
   return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
