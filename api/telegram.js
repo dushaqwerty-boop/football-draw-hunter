@@ -66,7 +66,10 @@ async function readShadowHistory() {
 }
 
 function formatStats(predictions, observations = []) {
-  const settled = predictions.filter(item => item.status === "settled");
+  const currentPredictions = predictions.filter(item => item.modelVersion === "poisson-v2");
+  const settled = currentPredictions.filter(item => item.status === "settled");
+  const valuePicks = currentPredictions.filter(item => item.kind === "value").length;
+  const watchlistPicks = currentPredictions.filter(item => item.kind === "watchlist").length;
   const currentShadow = observations.filter(item => item.modelVersion === "poisson-v2");
   const settledShadow = currentShadow.filter(item =>
     item.status === "settled" && Number.isFinite(item.brier)
@@ -83,8 +86,10 @@ function formatStats(predictions, observations = []) {
   return [
     "📊 X-FACTOR | СТАТИСТИКА",
     "",
-    "Всего прогнозов: " + predictions.length,
-    "Ожидают результата: " + pending.length,
+    "Всего записей в архиве: " + predictions.length,
+    "Прогнозы poisson-v2: " + currentPredictions.length +
+      " | ценовые сигналы: " + valuePicks + " | watchlist: " + watchlistPicks,
+    "Ожидают результата: " + currentPredictions.filter(item => item.status === "pending").length,
     "Завершено: " + settled.length,
     "Угадано ничьих: " + wins,
     "Точность: " + (settled.length ? (wins / settled.length * 100).toFixed(1).replace(".", ",") + "%" : "пока нет данных"),
@@ -112,8 +117,10 @@ function formatHistory(predictions) {
         : "⏳ Ожидает результата";
       const date = item.kickoff ? new Date(item.kickoff).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }) : "дата не указана";
       const probability = Number.isFinite(item.probability) ? (item.probability * 100).toFixed(1).replace(".", ",") + "%" : "н/д";
+      const kind = item.kind === "value" ? "ценовой сигнал" :
+        item.kind === "watchlist" ? "watchlist" : "архив";
       return (index + 1) + ". " + item.home + " — " + item.away + "\n" +
-        "   " + date + " | вероятность: " + probability + "\n" +
+        "   " + date + " | вероятность: " + probability + " | " + kind + "\n" +
         "   " + status;
     })
   ].join("\n");
