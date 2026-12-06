@@ -52,10 +52,10 @@ async function fetchJson(url) {
 async function configureTelegramProfile() {
   const profile = [
     ["setMyName", { name: "X-FACTOR | Прогнозы на ничью" }],
-    ["setDescription", {
+    ["setMyDescription", {
       description: "X-FACTOR — аналитика футбольных матчей и кандидаты на ничью. Статистика, модельная вероятность и актуальные букмекерские коэффициенты. Прогнозы не гарантируют результат."
     }],
-    ["setShortDescription", {
+    ["setMyShortDescription", {
       short_description: "Футбольная аналитика и прогнозы на ничью. Вероятности и коэффициенты — без гарантий результата."
     }],
     ["setMyCommands", {
@@ -354,7 +354,11 @@ const MAX_SHADOW_PER_BAND = 3;
 const SHADOW_PROBABILITY_BANDS = [
   { min: 0.15, max: 0.20, label: "15–20%" },
   { min: 0.20, max: 0.25, label: "20–25%" },
-  { min: 0.25, max: MIN_DRAW_PROBABILITY, label: "25–30%" }
+  { min: 0.25, max: MIN_DRAW_PROBABILITY, label: "25–30%" },
+  { min: 0.30, max: 0.35, label: "30–35%" },
+  { min: 0.35, max: 0.40, label: "35–40%" },
+  { min: 0.40, max: 0.45, label: "40–45%" },
+  { min: 0.45, max: 0.50, label: "45–50%" }
 ];
 
 function selectShadowCandidates(analysable) {
