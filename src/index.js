@@ -445,7 +445,25 @@ async function updateForecastHistory(completed, picks) {
 }
 
 const SHADOW_HISTORY_PATH = "data/shadow-history.json";
-const MAX_SHADOW_CANDIDATES = 3;
+const MAX_SHADOW_PER_BAND = 3;
+const SHADOW_PROBABILITY_BANDS = [
+  { min: 0.25, max: 0.30, label: "25–30%" },
+  { min: 0.30, max: 0.35, label: "30–35%" },
+  { min: 0.35, max: 0.40, label: "35–40%" },
+  { min: 0.40, max: MIN_DRAW_PROBABILITY, label: "40–45%" }
+];
+
+function selectShadowCandidates(analysable) {
+  const eligible = analysable.filter(pick =>
+    pick.reliability.score >= MIN_DATA_RELIABILITY
+  );
+  return SHADOW_PROBABILITY_BANDS.flatMap(band =>
+    eligible
+      .filter(pick => pick.probability >= band.min && pick.probability < band.max)
+      .sort((a, b) => b.probability - a.probability)
+      .slice(0, MAX_SHADOW_PER_BAND)
+  );
+}
 async function updateShadowHistory(completed, candidates) {
   await mkdir("data", { recursive: true });
   let history = { observations: [] };
