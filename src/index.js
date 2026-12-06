@@ -88,25 +88,52 @@ async function configureTelegramProfile() {
   }
 }
 
+function splitTelegramMessage(message, limit = 3800) {
+  const chunks = [];
+  let current = "";
+  for (const rawLine of String(message).split("\n")) {
+    let line = rawLine;
+    while (line.length > limit) {
+      if (current) { chunks.push(current); current = ""; }
+      chunks.push(line.slice(0, limit));
+      line = line.slice(limit);
+    }
+    const candidate = current ? current + "\n" + line : line;
+    if (candidate.length > limit) {
+      if (current) chunks.push(current);
+      current = line;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks.length ? chunks : [""];
+}
+
 async function sendTelegram(message) {
-  const response = await fetch(
-    "https://api.telegram.org/bot" + TOKEN + "/sendMessage",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: message,
-        disable_web_page_preview: true
-      })
+  const chunks = splitTelegramMessage(message);
+  for (let index = 0; index < chunks.length; index++) {
+    if (index > 0) await new Promise(resolve => setTimeout(resolve, 1100));
+    const response = await fetch(
+      "https://api.telegram.org/bot" + TOKEN + "/sendMessage",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: chunks[index],
+          disable_web_page_preview: true
+        }),
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
+      if (response.status === 404) {
+        throw new Error("Telegram вернул 404: токен бота недействителен. Проверьте TELEGRAM_BOT_TOKEN в GitHub Secrets; сам токен никому не отправляйте.");
+      }
+      throw new Error("Telegram API error: " + response.status + " " + (data.description || ""));
     }
-  );
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.ok) {
-    if (response.status === 404) {
-      throw new Error("Telegram вернул 404: токен бота недействителен. Проверьте TELEGRAM_BOT_TOKEN в GitHub Secrets; сам токен никому не отправляйте.");
-    }
-    throw new Error("Telegram API error: " + response.status + " " + (data.description || ""));
   }
 }
 
@@ -401,29 +428,23 @@ async function updateShadowHistory(completed, candidates) {
     bands };
 }
 function formatShadowReport(candidates, stats) {
+  const shown = candidates.slice(0, 3);
   const lines = [
-    "🧪 Теневое наблюдение модели " + MODEL_VERSION + " (НЕ прогноз и НЕ рекомендация к ставке)",
-    "Новые кандидаты для проверки модели (не прогнозы): " + candidates.length,
-    ...candidates.map((pick, index) => (index + 1) + ". " + pick.homeName + " — " +
-      pick.awayName + " | " + formatDate(pick.date) + " | ничья " +
-      (pick.probability * 100).toFixed(1).replace(".", ",") + "% | покрытие " +
-      pick.reliability.score + "/100"),
-    "В базе наблюдений: " + stats.total + " | ожидают результата: " +
-      stats.pending + " | завершено: " + stats.settled
+    "🧪 Теневое наблюдение poisson-v2 (НЕ прогноз и НЕ рекомендация к ставке)",
+    "Новых кандидатов для проверки: " + candidates.length,
+    ...shown.map((pick, index) => (index + 1) + ". " + pick.homeName + " — " +
+      pick.awayName + " | " + formatDate(pick.date) + " | " +
+      (pick.probability * 100).toFixed(1).replace(".", ",") + "%"),
+    "В базе v2: " + stats.total + " | ожидают: " + stats.pending +
+      " | завершено: " + stats.settled
   ];
   if (stats.hitRate !== null) {
-    lines.push("Доля ничьих: " + stats.wins + "/" +
-      stats.settled + " (" + stats.hitRate.toFixed(1).replace(".", ",") +
-      "%) | Brier: " + stats.brier.toFixed(4));
-    lines.push("Калибровка по диапазонам (малая выборка пока ненадёжна):");
-    for (const band of stats.bands) {
-      if (!band.count) continue;
-      lines.push(band.label + ": " + band.count + " матчей | средняя оценка " +
-        (band.meanProbability * 100).toFixed(1).replace(".", ",") + "% | фактические ничьи " +
-        (band.drawRate * 100).toFixed(1).replace(".", ",") + "% | Brier " +
-        band.brier.toFixed(4) + (band.count < 20 ? " ⚠️ мало данных" : ""));
-    }
-  } else lines.push("Метрики появятся после завершения первых наблюдаемых матчей.");
+    lines.push("Ничьих: " + stats.wins + "/" + stats.settled +
+      " (" + stats.hitRate.toFixed(1).replace(".", ",") + "%) | Brier " +
+      stats.brier.toFixed(4));
+  } else {
+    lines.push("Метрики появятся после завершения наблюдаемых матчей.");
+  }
   return lines.join("\n");
 }
 
@@ -529,44 +550,39 @@ function runHistoricalBacktest(completed, testFrom) {
   };
 }
 function formatBacktest(stats) {
-  const formatCalibration = (title, bins) => [
-    title,
-    "Диапазон | матчей | средняя оценка | фактические ничьи",
-    ...bins.map(bin =>
-      bin.label + " | " + bin.count + " | " +
-      (bin.meanProbability === null ? "н/д" :
-        (bin.meanProbability * 100).toFixed(1).replace(".", ",") + "%") + " | " +
-      (bin.drawRate === null ? "н/д" :
-        (bin.drawRate * 100).toFixed(1).replace(".", ",") + "%") +
-      (bin.count > 0 && bin.count < 20 ? " ⚠️ мало данных" : "")
-    )
-  ];
-
+  const thresholdLine = threshold => {
+    const row = stats.thresholds.find(item => item.threshold === threshold);
+    if (!row) return "Порог " + (threshold * 100).toFixed(0) + "%: н/д";
+    return "Порог " + (threshold * 100).toFixed(0) + "%: " + row.count +
+      " матчей | ничьи " + (row.hitRate === null
+        ? "н/д" : row.hitRate.toFixed(1).replace(".", ",") + "%") +
+      " | Brier " + (row.brier === null ? "н/д" : row.brier.toFixed(4));
+  };
+  const recent30 = stats.temporal.recentCalibration.find(item => item.label === "30–35%");
   return [
-    "🧪 Историческая проверка модели (последние 270 дней после 95-дневного периода накопления истории; только матчи с покрытием от " +
-      MIN_DATA_RELIABILITY + "/100)",
-    "Матчей, которые можно было оценить: " + stats.evaluated,
-    ...formatCalibration("Калибровка исходной модели:", stats.calibration.baseline),
-    ...formatCalibration("Калибровка с поправкой на силу соперников:", stats.calibration.opponentAdjusted),
-    "Проверка стабильности по времени:",
-    "Ранняя часть: " + stats.temporal.earlyCount + " матчей; Brier " +
-      (stats.temporal.earlyBrier === null ? "н/д" : stats.temporal.earlyBrier.toFixed(4)),
-    "Последние 90 дней: " + stats.temporal.recentCount + " матчей; Brier " +
-      (stats.temporal.recentBrier === null ? "н/д" : stats.temporal.recentBrier.toFixed(4)),
-    ...formatCalibration("Калибровка на последних 90 днях:", stats.temporal.recentCalibration),
-    "Brier score по всей выборке — исходная: " +
-      (stats.opponentAdjustment.baselineBrier === null
-        ? "н/д" : stats.opponentAdjustment.baselineBrier.toFixed(4)),
-    "Brier score с поправкой: " +
+    "🧪 Исторический тест poisson-v2 (270 дней, после 95 дней истории)",
+    "Оценено матчей: " + stats.evaluated,
+    thresholdLine(0.30),
+    thresholdLine(0.35),
+    thresholdLine(0.40),
+    "Brier общий: " + (stats.opponentAdjustment.baselineBrier === null
+      ? "н/д" : stats.opponentAdjustment.baselineBrier.toFixed(4)) +
+      " | с поправкой на соперника: " +
       (stats.opponentAdjustment.adjustedBrier === null
         ? "н/д" : stats.opponentAdjustment.adjustedBrier.toFixed(4)),
-    "Разница Brier (отрицательная — лучше): " +
-      (stats.opponentAdjustment.deltaBrier === null
-        ? "н/д" : (stats.opponentAdjustment.deltaBrier > 0 ? "+" : "") +
-          stats.opponentAdjustment.deltaBrier.toFixed(4)),
-    "Это ретротест, не гарантия будущей доходности; исторические букмекерские коэффициенты не учитываются."
+    "Последние 90 дней: " + stats.temporal.recentCount +
+      " матчей | Brier " + (stats.temporal.recentBrier === null
+        ? "н/д" : stats.temporal.recentBrier.toFixed(4)),
+    "Диапазон 30–35% за последние 90 дней: " +
+      (recent30 && recent30.count
+        ? recent30.count + " матчей | оценка " +
+          (recent30.meanProbability * 100).toFixed(1).replace(".", ",") +
+          "% | ничьи " + (recent30.drawRate * 100).toFixed(1).replace(".", ",") + "%"
+        : "недостаточно наблюдений"),
+    "Ретро-тест не гарантирует будущую точность или прибыль."
   ].join("\n");
 }
+
 function formatDiagnostics(stats) {
   return [
     "🔬 Диагностика отбора матчей",
@@ -650,7 +666,7 @@ function formatPick(pick, index) {
 }
 
 async function main() {
-  await configureTelegramProfile();
+  // Bot profile and commands are configured by the webhook, not on every scan.
   const now = new Date();
   // Load a full year so teams have a warm-up history before the 270-day test window.
   const from = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
