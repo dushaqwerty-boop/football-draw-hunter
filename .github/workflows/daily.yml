@@ -5,7 +5,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/index.js"
+      - "src/**"
+      - "test/**"
+      - "api/**"
+      - "package.json"
+      - "README.md"
       - ".github/workflows/daily.yml"
   schedule:
     - cron: "0 6 * * *"
@@ -33,7 +37,11 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check src/index.js
+          node --check src/model.js
           node --check api/telegram.js
+
+      - name: Run model unit tests
+        run: npm test
 
       - name: Run Telegram bot
         run: node src/index.js
