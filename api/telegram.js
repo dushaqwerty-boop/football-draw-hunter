@@ -325,7 +325,7 @@ export default async function handler(req, res) {
           "",
           "Нужно добавить в Vercel Production переменную GITHUB_ACTIONS_TOKEN — GitHub fine-grained token с доступом только к репозиторию dushaqwerty-boop/football-draw-hunter и разрешением Actions: Read and write.",
           "",
-          "После добавления переменной команда /scan будет запускать полный анализ 9 турниров."
+          "После добавления переменной команда /scan будет запускать полный анализ 15 турниров."
         ].join("\n");
       } else {
         const dispatchResponse = await fetch(
@@ -343,7 +343,7 @@ export default async function handler(req, res) {
           }
         );
         if (dispatchResponse.status === 204) {
-          replyText = "🔎 X-FACTOR: ручной анализ запущен!\n\nПроверяю 9 турниров и ближайшие 10 дней. Результат придёт сюда отдельным сообщением, как только анализ завершится. 🖤💛";
+          replyText = "🔎 X-FACTOR: ручной анализ запущен!\n\nПроверяю 15 турниров и ближайшие 10 дней. Результат придёт сюда отдельным сообщением, как только анализ завершится. 🖤💛";
           console.info("Manual X-FACTOR scan dispatched by Telegram chat");
         } else {
           const details = await dispatchResponse.text();
