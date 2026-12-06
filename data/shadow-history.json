@@ -283,7 +283,45 @@
       "modelVersion": "poisson-v1",
       "status": "pending",
       "recordedAt": "2026-12-06T14:56:14.217Z"
+    },
+    {
+      "eventId": "401876372",
+      "leagueId": "fra.1",
+      "league": "Франция — Лига 1",
+      "home": "Lorient",
+      "away": "Lille",
+      "kickoff": "2026-12-13T14:00:00.000Z",
+      "probability": 0.2896697639327618,
+      "reliability": 90,
+      "homeExpected": 1.0215566529939377,
+      "awayExpected": 1.130766363241783,
+      "homeDrawRate": 0.2755205174853447,
+      "awayDrawRate": 0.15787345866181526,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v1",
+      "status": "pending",
+      "recordedAt": "2026-12-06T15:01:16.903Z"
+    },
+    {
+      "eventId": "401879205",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Hull City",
+      "away": "Tottenham Hotspur",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "probability": 0.3047261576973922,
+      "reliability": 93,
+      "homeExpected": 1.0361172477673943,
+      "awayExpected": 1.1078852198423594,
+      "homeDrawRate": 0.5107816711590296,
+      "awayDrawRate": 0.244173140954495,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v1",
+      "status": "pending",
+      "recordedAt": "2026-12-06T15:01:16.903Z"
     }
   ],
-  "updatedAt": "2026-12-06T14:56:16.513Z"
+  "updatedAt": "2026-12-06T15:01:19.876Z"
 }
