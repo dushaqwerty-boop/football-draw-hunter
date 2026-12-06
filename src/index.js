@@ -308,9 +308,11 @@ async function updateForecastHistory(completed, picks) {
       : null;
   }
 
-  const known = new Set(history.predictions.map(item => item.leagueId + ":" + item.eventId));
+  const known = new Set(history.predictions.map(item =>
+    item.leagueId + ":" + item.eventId + ":" + (item.modelVersion || "poisson-v1")
+  ));
   for (const pick of picks) {
-    const key = pick.leagueId + ":" + pick.id;
+    const key = pick.leagueId + ":" + pick.id + ":" + MODEL_VERSION;
     if (known.has(key)) continue;
     history.predictions.push({
       eventId: pick.id,
@@ -404,9 +406,11 @@ async function updateShadowHistory(completed, candidates) {
     item.settledAt = new Date().toISOString();
     item.brier = (item.probability - (item.actualDraw ? 1 : 0)) ** 2;
   }
-  const known = new Set(history.observations.map(item => item.leagueId + ":" + item.eventId));
+  const known = new Set(history.observations.map(item =>
+    item.leagueId + ":" + item.eventId + ":" + (item.modelVersion || "poisson-v1")
+  ));
   for (const pick of candidates) {
-    const key = pick.leagueId + ":" + pick.id;
+    const key = pick.leagueId + ":" + pick.id + ":" + MODEL_VERSION;
     if (known.has(key)) continue;
     history.observations.push({
       eventId: pick.id, leagueId: pick.leagueId, league: pick.leagueName,
