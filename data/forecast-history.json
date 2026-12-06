@@ -1,4 +1,33 @@
 {
-  "predictions": [],
-  "updatedAt": "2026-12-06T15:03:31.151Z"
+  "predictions": [
+    {
+      "eventId": "401879205",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Hull City",
+      "away": "Tottenham Hotspur",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "probability": 0.3047261576973922,
+      "reliability": 93,
+      "drawOdds": 4.1,
+      "bookmaker": "Unibet (SE)",
+      "status": "pending",
+      "recordedAt": "2026-12-06T15:04:32.426Z"
+    },
+    {
+      "eventId": "401878741",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Sunderland",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-13T14:00:00.000Z",
+      "probability": 0.3237576901351525,
+      "reliability": 93,
+      "drawOdds": 3.4,
+      "bookmaker": "Unibet (NL)",
+      "status": "pending",
+      "recordedAt": "2026-12-06T15:04:32.426Z"
+    }
+  ],
+  "updatedAt": "2026-12-06T15:04:33.357Z"
 }
