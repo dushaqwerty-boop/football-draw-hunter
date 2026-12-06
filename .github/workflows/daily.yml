@@ -76,7 +76,7 @@ jobs:
             try { remote = JSON.parse(await readFile(path, "utf8")); } catch {}
             const merged = new Map();
             for (const item of [...(remote[collection] || []), ...(local[collection] || [])]) {
-              const key = item.leagueId + ":" + item.eventId;
+              const key = item.leagueId + ":" + item.eventId + ":" + (item.modelVersion || "poisson-v1");
               const previous = merged.get(key);
               if (!previous || (previous.status !== "settled" && item.status === "settled")) merged.set(key, item);
             }
