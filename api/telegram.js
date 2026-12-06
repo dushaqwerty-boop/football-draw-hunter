@@ -5,8 +5,9 @@ const WELCOME = [
   "Добро пожаловать! Я анализирую футбольные матчи и ищу кандидатов на ничью.",
   "",
   "Что учитывает модель:",
-  "• форму команд и последние матчи;",
-  "• показатели дома и в гостях;",
+  "• взвешенную по свежести форму команд;",
+  "• показатели дома и в гостях с поправкой на силу соперников;",
+  "• ожидаемые голы, частоту ничьих и личные встречи;",
   "• расчётную вероятность ничьей;",
   "• доступные букмекерские коэффициенты и их ценность.",
   "",
@@ -66,10 +67,13 @@ async function readShadowHistory() {
 
 function formatStats(predictions, observations = []) {
   const settled = predictions.filter(item => item.status === "settled");
-  const settledShadow = observations.filter(item => item.status === "settled");
+  const currentShadow = observations.filter(item => item.modelVersion === "poisson-v2");
+  const settledShadow = currentShadow.filter(item =>
+    item.status === "settled" && Number.isFinite(item.brier)
+  );
   const shadowWins = settledShadow.filter(item => item.actualDraw).length;
   const shadowBrier = settledShadow.length
-    ? settledShadow.reduce((sum, item) => sum + (Number.isFinite(item.brier) ? item.brier : 0), 0) / settledShadow.length
+    ? settledShadow.reduce((sum, item) => sum + item.brier, 0) / settledShadow.length
     : null;
   const pending = predictions.filter(item => item.status === "pending");
   const wins = settled.filter(item => item.actualDraw).length;
@@ -86,7 +90,7 @@ function formatStats(predictions, observations = []) {
     "Точность: " + (settled.length ? (wins / settled.length * 100).toFixed(1).replace(".", ",") + "%" : "пока нет данных"),
     "ROI по прогнозам с сохранённым коэффициентом: " + roi,
     "",
-    "🧪 Теневые наблюдения модели (не прогнозы): " + observations.length,
+    "🧪 Теневые наблюдения poisson-v2 (не прогнозы): " + currentShadow.length,
     "Завершено наблюдений: " + settledShadow.length +
       (settledShadow.length ? " | ничьи: " + shadowWins + " (" +
         (shadowWins / settledShadow.length * 100).toFixed(1).replace(".", ",") +
@@ -121,9 +125,10 @@ const HELP = [
   "Я ищу футбольные матчи, в которых статистическая модель видит повышенную вероятность ничьей.",
   "",
   "При анализе учитываются:",
-  "• результаты и форма команд в последних матчах;",
-  "• разница между домашними и гостевыми показателями;",
-  "• ожидаемая результативность команд и расчёт вероятности ничьей;",
+  "• свежая форма команд с повышенным весом последних матчей;",
+  "• домашние/гостевые показатели и поправка на силу соперников;",
+  "• ожидаемые голы, частота ничьих и личные встречи;",
+  "• расчётная вероятность ничьей;",
   "• букмекерские коэффициенты — чтобы оценить, есть ли потенциальная ценность у прогноза.",
   "",
   "Как читать прогноз:",
