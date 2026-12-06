@@ -57,8 +57,7 @@ function opponentAdjustedScore(teamId, match, results, leagueGoals) {
 
 export function teamForm(teamId, side, results, adjustForOpponents = false) {
   const history = results
-    .filter(match => validResult(match) && match.date < new Date(8640000000000000) &&
-      (match.homeId === teamId || match.awayId === teamId))
+    .filter(match => validResult(match) && (match.homeId === teamId || match.awayId === teamId))
     .sort((a, b) => b.date - a.date)
     .slice(0, FORM_SIZE);
   const leagueGoals = weightedAverage(
