@@ -12,7 +12,10 @@
       "drawOdds": 4.1,
       "bookmaker": "Unibet (SE)",
       "status": "pending",
-      "recordedAt": "2026-12-06T15:04:32.426Z"
+      "recordedAt": "2026-12-06T15:04:32.426Z",
+      "modelVersion": "poisson-v2",
+      "kind": "value",
+      "expectedValue": 0.24937724655930782
     },
     {
       "eventId": "401878741",
@@ -26,7 +29,10 @@
       "drawOdds": 3.4,
       "bookmaker": "Unibet (NL)",
       "status": "pending",
-      "recordedAt": "2026-12-06T15:04:32.426Z"
+      "recordedAt": "2026-12-06T15:04:32.426Z",
+      "modelVersion": "poisson-v2",
+      "kind": "value",
+      "expectedValue": 0.10077614645951849
     }
   ],
   "updatedAt": "2026-12-06T15:07:32.440Z"
