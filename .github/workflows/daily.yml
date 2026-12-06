@@ -31,7 +31,9 @@ jobs:
           node-version: 20
 
       - name: Check JavaScript syntax
-        run: node --check src/index.js
+        run: |
+          node --check src/index.js
+          node --check api/telegram.js
 
       - name: Run Telegram bot
         run: node src/index.js
