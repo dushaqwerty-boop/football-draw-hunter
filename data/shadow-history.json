@@ -234,8 +234,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v1",
-      "status": "pending",
-      "recordedAt": "2026-12-06T14:56:14.217Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T14:56:14.217Z",
+      "homeScore": 0,
+      "awayScore": 0,
+      "actualDraw": true,
+      "settledAt": "2026-12-07T18:55:55.170Z",
+      "brier": 0.4901194216195858
     },
     {
       "eventId": "401885384",
@@ -595,8 +600,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T19:00:33.024Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T19:00:33.024Z",
+      "homeScore": 6,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-07T18:55:55.170Z",
+      "brier": 0.08380750470564245
     },
     {
       "eventId": "401882778",
@@ -616,7 +626,64 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-06T19:00:33.024Z"
+    },
+    {
+      "eventId": "401888228",
+      "leagueId": "tur.1",
+      "league": "Турция — Суперлига",
+      "home": "Gaziantep FK",
+      "away": "Besiktas",
+      "kickoff": "2026-12-14T17:00:00.000Z",
+      "probability": 0.19988095816275153,
+      "reliability": 90,
+      "homeExpected": 1.348869147764763,
+      "awayExpected": 2.2762214516048584,
+      "homeDrawRate": 0.21680110171158762,
+      "awayDrawRate": 0.21680110171158762,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-07T18:55:55.170Z"
+    },
+    {
+      "eventId": "401885369",
+      "leagueId": "por.1",
+      "league": "Португалия — Примейра",
+      "home": "FC Porto",
+      "away": "Estrela",
+      "kickoff": "2026-12-13T20:30:00.000Z",
+      "probability": 0.19878094857773237,
+      "reliability": 90,
+      "homeExpected": 2.154366151242674,
+      "awayExpected": 0.8562360877068453,
+      "homeDrawRate": 0.1651287966166859,
+      "awayDrawRate": 0.34159938485198005,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-07T18:55:55.170Z"
+    },
+    {
+      "eventId": "401938808",
+      "leagueId": "arg.1",
+      "league": "Аргентина — Примера",
+      "home": "Rosario Central",
+      "away": "River Plate",
+      "kickoff": "2026-12-12T20:00:00.000Z",
+      "probability": 0.24915512147829394,
+      "reliability": 100,
+      "homeExpected": 1.5133011747994571,
+      "awayExpected": 0.9069610746939458,
+      "homeDrawRate": 0.23828125,
+      "awayDrawRate": 0.17945772058823528,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-07T18:55:55.170Z"
     }
   ],
-  "updatedAt": "2026-12-06T19:00:33.965Z"
+  "updatedAt": "2026-12-07T18:55:55.877Z"
 }
