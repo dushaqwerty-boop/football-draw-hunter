@@ -179,8 +179,13 @@
       "kickoff": "2026-12-10T17:45:00.000Z",
       "probability": 0.31922369344327756,
       "reliability": 79,
-      "status": "pending",
-      "recordedAt": "2026-11-30T18:52:51.241Z"
+      "status": "settled",
+      "recordedAt": "2026-11-30T18:52:51.241Z",
+      "homeScore": 1,
+      "awayScore": 1,
+      "actualDraw": true,
+      "settledAt": "2026-12-10T22:17:16.000Z",
+      "brier": 0.4634563795690126
     },
     {
       "eventId": "401915510",
@@ -191,8 +196,13 @@
       "kickoff": "2026-12-10T20:00:00.000Z",
       "probability": 0.43428852359745146,
       "reliability": 57,
-      "status": "pending",
-      "recordedAt": "2026-12-02T01:52:41.877Z"
+      "status": "settled",
+      "recordedAt": "2026-12-02T01:52:41.877Z",
+      "homeScore": 3,
+      "awayScore": 3,
+      "actualDraw": true,
+      "settledAt": "2026-12-10T22:17:16.000Z",
+      "brier": 0.3200294745335513
     },
     {
       "eventId": "401882767",
@@ -377,8 +387,13 @@
       "homeMatches": 5,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:04:32.428Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:04:32.428Z",
+      "homeScore": 4,
+      "awayScore": 0,
+      "actualDraw": false,
+      "settledAt": "2026-12-10T22:17:16.000Z",
+      "brier": 0.03949268372453713
     },
     {
       "eventId": "401876374",
@@ -439,8 +454,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:04:32.429Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:04:32.429Z",
+      "homeScore": 1,
+      "awayScore": 1,
+      "actualDraw": true,
+      "settledAt": "2026-12-10T22:17:16.000Z",
+      "brier": 0.5628960253678618
     },
     {
       "eventId": "401882771",
@@ -572,8 +592,13 @@
       "homeMatches": 5,
       "awayMatches": 5,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:09:11.897Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:09:11.897Z",
+      "homeScore": 3,
+      "awayScore": 3,
+      "actualDraw": true,
+      "settledAt": "2026-12-10T22:17:16.000Z",
+      "brier": 0.4845657616635735
     },
     {
       "eventId": "401888364",
@@ -734,8 +759,13 @@
       "homeMatches": 5,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-08T17:58:43.594Z"
+      "status": "settled",
+      "recordedAt": "2026-12-08T17:58:43.594Z",
+      "homeScore": 2,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-10T22:17:16.000Z",
+      "brier": 0.08099610609844894
     },
     {
       "eventId": "401875503",
@@ -831,7 +861,45 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-09T20:25:31.416Z"
+    },
+    {
+      "eventId": "401878910",
+      "leagueId": "bel.1",
+      "league": "Бельгия — Про-лига",
+      "home": "Standard Liege",
+      "away": "Anderlecht",
+      "kickoff": "2026-12-20T12:30:00.000Z",
+      "probability": 0.24856790214533242,
+      "reliability": 97,
+      "homeExpected": 1.5190337672140122,
+      "awayExpected": 0.915526952944406,
+      "homeDrawRate": 0.26750700280112044,
+      "awayDrawRate": 0.20868347338935572,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-10T22:17:16.000Z"
+    },
+    {
+      "eventId": "401885359",
+      "leagueId": "por.1",
+      "league": "Португалия — Примейра",
+      "home": "Santa Clara",
+      "away": "Vitória de Guimaraes",
+      "kickoff": "2026-12-20T20:30:00.000Z",
+      "probability": 0.2970063327958973,
+      "reliability": 93,
+      "homeExpected": 1.1895844366061992,
+      "awayExpected": 0.9322195633930017,
+      "homeDrawRate": 0.28177434908389587,
+      "awayDrawRate": 0.28177434908389587,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-10T22:17:16.000Z"
     }
   ],
-  "updatedAt": "2026-12-09T20:25:32.214Z"
+  "updatedAt": "2026-12-10T22:17:16.557Z"
 }
