@@ -616,8 +616,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T19:00:33.024Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T19:00:33.024Z",
+      "homeScore": 0,
+      "awayScore": 4,
+      "actualDraw": false,
+      "settledAt": "2026-12-11T23:09:33.663Z",
+      "brier": 0.03969232647045582
     },
     {
       "eventId": "401937453",
@@ -899,7 +904,64 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-10T22:17:16.000Z"
+    },
+    {
+      "eventId": "401878918",
+      "leagueId": "bel.1",
+      "league": "Бельгия — Про-лига",
+      "home": "Club Brugge",
+      "away": "KVC Westerlo",
+      "kickoff": "2026-12-13T15:00:00.000Z",
+      "probability": 0.1992883494797946,
+      "reliability": 90,
+      "homeExpected": 1.9945159846208098,
+      "awayExpected": 1.0672426482340438,
+      "homeDrawRate": 0.14955134596211364,
+      "awayDrawRate": 0.09072781655034895,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-11T23:09:33.663Z"
+    },
+    {
+      "eventId": "401885367",
+      "leagueId": "por.1",
+      "league": "Португалия — Примейра",
+      "home": "Vitória de Guimaraes",
+      "away": "Alverca",
+      "kickoff": "2026-12-13T18:00:00.000Z",
+      "probability": 0.24723133439317416,
+      "reliability": 93,
+      "homeExpected": 1.5005032460275922,
+      "awayExpected": 1.5189340730825913,
+      "homeDrawRate": 0.28277585544021533,
+      "awayDrawRate": 0.1063052672049212,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-11T23:09:33.663Z"
+    },
+    {
+      "eventId": "401885364",
+      "leagueId": "por.1",
+      "league": "Португалия — Примейра",
+      "home": "Arouca",
+      "away": "Casa Pia",
+      "kickoff": "2026-12-19T20:30:00.000Z",
+      "probability": 0.2995947814137916,
+      "reliability": 90,
+      "homeExpected": 1.1295020038613128,
+      "awayExpected": 0.9606793460716825,
+      "homeDrawRate": 0.2239523260284506,
+      "awayDrawRate": 0.28277585544021533,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-11T23:09:33.663Z"
     }
   ],
-  "updatedAt": "2026-12-10T22:17:16.557Z"
+  "updatedAt": "2026-12-11T23:09:34.569Z"
 }
