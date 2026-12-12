@@ -213,8 +213,13 @@
       "kickoff": "2026-12-12T15:15:00.000Z",
       "probability": 0.32119915456072257,
       "reliability": 100,
-      "status": "pending",
-      "recordedAt": "2026-12-03T06:48:50.812Z"
+      "status": "settled",
+      "recordedAt": "2026-12-03T06:48:50.812Z",
+      "homeScore": 2,
+      "awayScore": 0,
+      "actualDraw": false,
+      "settledAt": "2026-12-12T21:54:39.634Z",
+      "brier": 0.10316889689052294
     },
     {
       "eventId": "401882772",
@@ -292,8 +297,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v1",
-      "status": "pending",
-      "recordedAt": "2026-12-06T14:56:14.217Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T14:56:14.217Z",
+      "homeScore": 0,
+      "awayScore": 2,
+      "actualDraw": false,
+      "settledAt": "2026-12-12T21:54:39.634Z",
+      "brier": 0.08385093541440196
     },
     {
       "eventId": "401878741",
@@ -411,8 +421,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:04:32.428Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:04:32.428Z",
+      "homeScore": 0,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-12T21:54:39.634Z",
+      "brier": 0.03946124498093854
     },
     {
       "eventId": "401915282",
@@ -478,8 +493,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:04:32.429Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:04:32.429Z",
+      "homeScore": 3,
+      "awayScore": 3,
+      "actualDraw": true,
+      "settledAt": "2026-12-12T21:54:39.634Z",
+      "brier": 0.5656408242803407
     },
     {
       "eventId": "401882772",
@@ -516,8 +536,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:09:11.897Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:09:11.897Z",
+      "homeScore": 0,
+      "awayScore": 2,
+      "actualDraw": false,
+      "settledAt": "2026-12-12T21:54:39.634Z",
+      "brier": 0.08712765508615505
     },
     {
       "eventId": "401876372",
@@ -961,7 +986,64 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-11T23:09:33.663Z"
+    },
+    {
+      "eventId": "401882769",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Real Madrid",
+      "away": "Osasuna",
+      "kickoff": "2026-12-13T20:00:00.000Z",
+      "probability": 0.1984914914373997,
+      "reliability": 90,
+      "homeExpected": 2.1976739525492524,
+      "awayExpected": 1.4951724568805376,
+      "homeDrawRate": 0.0999846413761327,
+      "awayDrawRate": 0.1588081707878974,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-12T21:54:39.634Z"
+    },
+    {
+      "eventId": "401884693",
+      "leagueId": "ger.1",
+      "league": "Германия — Бундеслига",
+      "home": "Schalke 04",
+      "away": "Borussia Mönchengladbach",
+      "kickoff": "2026-12-20T18:30:00.000Z",
+      "probability": 0.2482271971597155,
+      "reliability": 93,
+      "homeExpected": 1.6220632275863085,
+      "awayExpected": 1.4743203019845261,
+      "homeDrawRate": 0.3662761079979623,
+      "awayDrawRate": 0.22126996493961823,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-12T21:54:39.634Z"
+    },
+    {
+      "eventId": "401878911",
+      "leagueId": "bel.1",
+      "league": "Бельгия — Про-лига",
+      "home": "Lommel SK",
+      "away": "RAAL La Louvière",
+      "kickoff": "2026-12-19T19:45:00.000Z",
+      "probability": 0.24816743665842156,
+      "reliability": 93,
+      "homeExpected": 1.5296716297515502,
+      "awayExpected": 1.001794644942883,
+      "homeDrawRate": 0.1838446788111218,
+      "awayDrawRate": 0.09257797078562968,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-12T21:54:39.634Z"
     }
   ],
-  "updatedAt": "2026-12-11T23:09:34.569Z"
+  "updatedAt": "2026-12-12T21:54:41.610Z"
 }

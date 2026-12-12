@@ -33,7 +33,49 @@
       "modelVersion": "poisson-v2",
       "kind": "value",
       "expectedValue": 0.10077614645951849
+    },
+    {
+      "eventId": "401879200",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Liverpool",
+      "away": "Tottenham Hotspur",
+      "kickoff": "2026-12-19T17:30:00.000Z",
+      "probability": 0.3186522335283229,
+      "reliability": 93,
+      "drawOdds": 4.21,
+      "bookmaker": "1xBet",
+      "marketProbability": 0.23880597014925373,
+      "marketEdge": 0.07984626337906917,
+      "expectedValue": 0.3415259031542395,
+      "bookmakerCount": 19,
+      "oddsUpdatedAt": "2026-12-12T21:53:36Z",
+      "kind": "value",
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-12T21:54:39.632Z"
+    },
+    {
+      "eventId": "401885364",
+      "leagueId": "por.1",
+      "league": "Португалия — Примейра",
+      "home": "Arouca",
+      "away": "Casa Pia",
+      "kickoff": "2026-12-19T20:30:00.000Z",
+      "probability": 0.3027823583712864,
+      "reliability": 90,
+      "drawOdds": 3.68,
+      "bookmaker": "Betclic (FR)",
+      "marketProbability": 0.24774005624748896,
+      "marketEdge": 0.05504230212379746,
+      "expectedValue": 0.1142390788063341,
+      "bookmakerCount": 8,
+      "oddsUpdatedAt": "2026-12-12T21:53:19Z",
+      "kind": "value",
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-12T21:54:39.632Z"
     }
   ],
-  "updatedAt": "2026-12-11T23:09:34.567Z"
+  "updatedAt": "2026-12-12T21:54:41.609Z"
 }
