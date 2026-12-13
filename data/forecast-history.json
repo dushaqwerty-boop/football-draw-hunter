@@ -28,11 +28,16 @@
       "reliability": 93,
       "drawOdds": 3.4,
       "bookmaker": "Unibet (NL)",
-      "status": "pending",
+      "status": "settled",
       "recordedAt": "2026-12-06T15:04:32.426Z",
       "modelVersion": "poisson-v2",
       "kind": "value",
-      "expectedValue": 0.10077614645951849
+      "expectedValue": 0.10077614645951849,
+      "homeScore": 2,
+      "awayScore": 2,
+      "actualDraw": true,
+      "settledAt": "2026-12-13T21:12:26.567Z",
+      "profitUnits": 2.4
     },
     {
       "eventId": "401879200",
@@ -77,5 +82,5 @@
       "recordedAt": "2026-12-12T21:54:39.632Z"
     }
   ],
-  "updatedAt": "2026-12-12T21:54:41.609Z"
+  "updatedAt": "2026-12-13T21:12:27.436Z"
 }
