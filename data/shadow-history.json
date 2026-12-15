@@ -230,8 +230,13 @@
       "kickoff": "2026-12-14T20:00:00.000Z",
       "probability": 0.39606749215146025,
       "reliability": 90,
-      "status": "pending",
-      "recordedAt": "2026-12-05T15:26:38.359Z"
+      "status": "settled",
+      "recordedAt": "2026-12-05T15:26:38.359Z",
+      "homeScore": 1,
+      "awayScore": 1,
+      "actualDraw": true,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.3647344740362266
     },
     {
       "eventId": "401885381",
@@ -369,8 +374,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v1",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:01:16.903Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:01:16.903Z",
+      "homeScore": 2,
+      "awayScore": 0,
+      "actualDraw": false,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.09285803118501594
     },
     {
       "eventId": "401884702",
@@ -532,8 +542,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:09:11.897Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:09:11.897Z",
+      "homeScore": 1,
+      "awayScore": 1,
+      "actualDraw": true,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.49299532142505753
     },
     {
       "eventId": "401879206",
@@ -623,8 +638,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-06T15:09:11.897Z"
+      "status": "settled",
+      "recordedAt": "2026-12-06T15:09:11.897Z",
+      "homeScore": 2,
+      "awayScore": 0,
+      "actualDraw": false,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.09285803118501594
     },
     {
       "eventId": "401915510",
@@ -738,8 +758,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-07T18:55:55.170Z"
+      "status": "settled",
+      "recordedAt": "2026-12-07T18:55:55.170Z",
+      "homeScore": 1,
+      "awayScore": 3,
+      "actualDraw": false,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.039952397436059627
     },
     {
       "eventId": "401885369",
@@ -757,8 +782,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-07T18:55:55.170Z"
+      "status": "settled",
+      "recordedAt": "2026-12-07T18:55:55.170Z",
+      "homeScore": 3,
+      "awayScore": 2,
+      "actualDraw": false,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.03951386551746308
     },
     {
       "eventId": "401938808",
@@ -1048,8 +1078,13 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-12T21:54:39.634Z"
+      "status": "settled",
+      "recordedAt": "2026-12-12T21:54:39.634Z",
+      "homeScore": 5,
+      "awayScore": 0,
+      "actualDraw": false,
+      "settledAt": "2026-12-15T01:12:29.939Z",
+      "brier": 0.03939887217304332
     },
     {
       "eventId": "401884693",
@@ -1221,7 +1256,64 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-13T21:12:26.569Z"
+    },
+    {
+      "eventId": "401878913",
+      "leagueId": "bel.1",
+      "league": "Бельгия — Про-лига",
+      "home": "Cercle Brugge KSV",
+      "away": "Zulte-Waregem",
+      "kickoff": "2026-12-19T17:15:00.000Z",
+      "probability": 0.19658540625662418,
+      "reliability": 93,
+      "homeExpected": 2.06767396513408,
+      "awayExpected": 0.9132160613027409,
+      "homeDrawRate": 0.14955134596211364,
+      "awayDrawRate": 0.20837487537387836,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-15T01:12:29.939Z"
+    },
+    {
+      "eventId": "401882760",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Osasuna",
+      "away": "Villarreal",
+      "kickoff": "2026-12-19T17:30:00.000Z",
+      "probability": 0.24789743833481537,
+      "reliability": 90,
+      "homeExpected": 1.6541891114548832,
+      "awayExpected": 1.1138095834944561,
+      "homeDrawRate": 0.28102864182322146,
+      "awayDrawRate": 0.28102864182322146,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-15T01:12:29.939Z"
+    },
+    {
+      "eventId": "401878739",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Brighton & Hove Albion",
+      "away": "Ipswich Town",
+      "kickoff": "2026-12-20T14:00:00.000Z",
+      "probability": 0.24406524008064334,
+      "reliability": 90,
+      "homeExpected": 1.6664392564084227,
+      "awayExpected": 0.9701051337075527,
+      "homeDrawRate": 0.18756936736958935,
+      "awayDrawRate": 0.21257861635220127,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-15T01:12:29.939Z"
     }
   ],
-  "updatedAt": "2026-12-13T21:12:27.437Z"
+  "updatedAt": "2026-12-15T01:12:30.788Z"
 }
