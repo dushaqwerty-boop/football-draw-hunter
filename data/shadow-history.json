@@ -1313,7 +1313,45 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-15T01:12:29.939Z"
+    },
+    {
+      "eventId": "401878737",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "kickoff": "2026-12-26T12:30:00.000Z",
+      "probability": 0.2940187857525171,
+      "reliability": 100,
+      "homeExpected": 1.3296512910063092,
+      "awayExpected": 1.0945953552127885,
+      "homeDrawRate": 0.36327503974562797,
+      "awayDrawRate": 0.36327503974562797,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-16T16:57:26.178Z"
+    },
+    {
+      "eventId": "401878734",
+      "leagueId": "eng.1",
+      "league": "Англия — Премьер-лига",
+      "home": "Fulham",
+      "away": "Brighton & Hove Albion",
+      "kickoff": "2026-12-26T15:00:00.000Z",
+      "probability": 0.3084718388382675,
+      "reliability": 93,
+      "homeExpected": 0.8832559652184861,
+      "awayExpected": 1.089518908294795,
+      "homeDrawRate": 0.24562798092209856,
+      "awayDrawRate": 0.24562798092209856,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-16T16:57:26.178Z"
     }
   ],
-  "updatedAt": "2026-12-16T02:07:43.464Z"
+  "updatedAt": "2026-12-16T16:57:26.805Z"
 }
