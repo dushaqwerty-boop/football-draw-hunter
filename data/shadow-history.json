@@ -1351,7 +1351,26 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-16T16:57:26.178Z"
+    },
+    {
+      "eventId": "401878898",
+      "leagueId": "bel.1",
+      "league": "Бельгия — Про-лига",
+      "home": "Standard Liege",
+      "away": "Union St.-Gilloise",
+      "kickoff": "2026-12-26T19:45:00.000Z",
+      "probability": 0.24783183867985742,
+      "reliability": 93,
+      "homeExpected": 1.2112372185002183,
+      "awayExpected": 1.453473553202226,
+      "homeDrawRate": 0.2671984047856431,
+      "awayDrawRate": 0.14955134596211364,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-17T12:44:20.216Z"
     }
   ],
-  "updatedAt": "2026-12-16T16:57:26.805Z"
+  "updatedAt": "2026-12-17T12:44:20.826Z"
 }
