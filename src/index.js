@@ -743,7 +743,7 @@ async function main() {
     .filter(pick => pick.probability >= MIN_DRAW_PROBABILITY)
     .filter(pick => pick.reliability.score >= MIN_DATA_RELIABILITY)
     .sort((a, b) => b.probability - a.probability);
-  const shadowCandidates = selectShadowCandidates(analysable);
+  let shadowCandidates = selectShadowCandidates(analysable);
   const diagnostics = {
     upcoming: upcoming.length,
     analysable: analysable.length,
