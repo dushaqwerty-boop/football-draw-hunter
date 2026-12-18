@@ -78,11 +78,46 @@ function formatStats(predictions, observations = []) {
   const shadowBrier = settledShadow.length
     ? settledShadow.reduce((sum, item) => sum + item.brier, 0) / settledShadow.length
     : null;
-  const pending = predictions.filter(item => item.status === "pending");
   const wins = settled.filter(item => item.actualDraw).length;
   const priced = settled.filter(item => Number.isFinite(item.profitUnits));
   const profit = priced.reduce((sum, item) => sum + item.profitUnits, 0);
   const roi = priced.length ? (profit / priced.length * 100).toFixed(1).replace(".", ",") + "%" : "пока недостаточно данных";
+  const settledValue = settled.filter(item =>
+    item.kind === "value" && Number.isFinite(item.drawOdds) &&
+    Number.isFinite(item.profitUnits)
+  );
+  const oddsBuckets = [
+    { label: "до 3,00", min: 0, max: 3 },
+    { label: "3,00–3,49", min: 3, max: 3.5 },
+    { label: "3,50–3,99", min: 3.5, max: 4 },
+    { label: "4,00+", min: 4, max: Infinity }
+  ];
+  const bucketLines = oddsBuckets.map(bucket => {
+    const sample = settledValue.filter(item =>
+      item.drawOdds >= bucket.min && item.drawOdds < bucket.max
+    );
+    if (!sample.length) return bucket.label + ": пока 0 завершённых";
+    const bucketWins = sample.filter(item => item.actualDraw).length;
+    const bucketProfit = sample.reduce((sum, item) => sum + item.profitUnits, 0);
+    const bucketRoi = bucketProfit / sample.length * 100;
+    return bucket.label + ": " + sample.length + " матч. | ничьи " +
+      bucketWins + "/" + sample.length + " | ROI " +
+      (bucketRoi >= 0 ? "+" : "") + bucketRoi.toFixed(1).replace(".", ",") + "%";
+  });
+  const edgeSample = settledValue.filter(item => Number.isFinite(item.marketEdge));
+  const edgeBuckets = [
+    { label: "до +5 п.п.", min: -Infinity, max: 0.05 },
+    { label: "+5–10 п.п.", min: 0.05, max: 0.10 },
+    { label: "+10 п.п. и выше", min: 0.10, max: Infinity }
+  ];
+  const edgeLines = edgeBuckets.map(bucket => {
+    const sample = edgeSample.filter(item =>
+      item.marketEdge >= bucket.min && item.marketEdge < bucket.max
+    );
+    if (!sample.length) return bucket.label + ": пока 0 завершённых";
+    const edgeWins = sample.filter(item => item.actualDraw).length;
+    return bucket.label + ": " + edgeWins + "/" + sample.length + " ничьих";
+  });
   return [
     "📊 X-FACTOR | СТАТИСТИКА",
     "",
@@ -95,16 +130,21 @@ function formatStats(predictions, observations = []) {
     "Точность: " + (settled.length ? (wins / settled.length * 100).toFixed(1).replace(".", ",") + "%" : "пока нет данных"),
     "ROI по прогнозам с сохранённым коэффициентом: " + roi,
     "",
+    "💹 Результаты по коэффициентам (только завершённые ценовые сигналы):",
+    ...bucketLines,
+    "Результаты по перевесу модели над рынком:",
+    ...edgeLines,
+    "",
     "🧪 Теневые наблюдения poisson-v2 (не прогнозы): " + currentShadow.length,
     "Завершено наблюдений: " + settledShadow.length +
       (settledShadow.length ? " | ничьи: " + shadowWins + " (" +
         (shadowWins / settledShadow.length * 100).toFixed(1).replace(".", ",") +
         "%) | Brier: " + (shadowBrier === null ? "н/д" : shadowBrier.toFixed(4)) : ""),
     "",
+    "Разбивка по коэффициентам и перевесу пока исследовательская: малые выборки не доказывают прибыльность.",
     "Статистика не гарантирует будущую доходность. Теневые наблюдения не являются рекомендациями к ставке."
   ].join("\n");
 }
-
 function formatHistory(predictions) {
   if (!predictions.length) return "📚 История прогнозов пока пуста. Когда бот сохранит первый прогноз, он появится здесь.";
   const latest = [...predictions].sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff)).slice(0, 10);
