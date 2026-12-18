@@ -78,6 +78,43 @@ function formatStats(predictions, observations = []) {
   const shadowBrier = settledShadow.length
     ? settledShadow.reduce((sum, item) => sum + item.brier, 0) / settledShadow.length
     : null;
+  const pricedShadow = settledShadow.filter(item =>
+    Number.isFinite(item.drawOdds) && Number.isFinite(item.profitUnits)
+  );
+  const shadowOddsBuckets = [
+    { label: "до 3,00", min: 0, max: 3 },
+    { label: "3,00–3,49", min: 3, max: 3.5 },
+    { label: "3,50–3,99", min: 3.5, max: 4 },
+    { label: "4,00+", min: 4, max: Infinity }
+  ];
+  const shadowBucketLines = shadowOddsBuckets.map(bucket => {
+    const sample = pricedShadow.filter(item =>
+      item.drawOdds >= bucket.min && item.drawOdds < bucket.max
+    );
+    if (!sample.length) return bucket.label + ": пока 0 завершённых";
+    const wins = sample.filter(item => item.actualDraw).length;
+    const profit = sample.reduce((sum, item) => sum + item.profitUnits, 0);
+    return bucket.label + ": " + sample.length + " матч. | ничьи " +
+      wins + "/" + sample.length + " | виртуальный ROI " +
+      (profit >= 0 ? "+" : "") + (profit / sample.length * 100).toFixed(1).replace(".", ",") + "%";
+  });
+  const shadowEdgeSample = pricedShadow.filter(item => Number.isFinite(item.marketEdge));
+  const shadowEdgeBuckets = [
+    { label: "до +5 п.п.", min: -Infinity, max: 0.05 },
+    { label: "+5–10 п.п.", min: 0.05, max: 0.10 },
+    { label: "+10 п.п. и выше", min: 0.10, max: Infinity }
+  ];
+  const shadowEdgeLines = shadowEdgeBuckets.map(bucket => {
+    const sample = shadowEdgeSample.filter(item =>
+      item.marketEdge >= bucket.min && item.marketEdge < bucket.max
+    );
+    if (!sample.length) return bucket.label + ": пока 0 завершённых";
+    const wins = sample.filter(item => item.actualDraw).length;
+    const profit = sample.reduce((sum, item) => sum + item.profitUnits, 0);
+    return bucket.label + ": " + wins + "/" + sample.length +
+      " ничьих | виртуальный ROI " +
+      (profit >= 0 ? "+" : "") + (profit / sample.length * 100).toFixed(1).replace(".", ",") + "%";
+  });
   const wins = settled.filter(item => item.actualDraw).length;
   const priced = settled.filter(item => Number.isFinite(item.profitUnits));
   const profit = priced.reduce((sum, item) => sum + item.profitUnits, 0);
@@ -140,6 +177,12 @@ function formatStats(predictions, observations = []) {
       (settledShadow.length ? " | ничьи: " + shadowWins + " (" +
         (shadowWins / settledShadow.length * 100).toFixed(1).replace(".", ",") +
         "%) | Brier: " + (shadowBrier === null ? "н/д" : shadowBrier.toFixed(4)) : ""),
+    "Сохранён коэффициент до матча: " + currentShadow.filter(item => Number.isFinite(item.drawOdds)).length +
+      " | завершено с коэффициентом: " + pricedShadow.length,
+    "Теневые результаты по коэффициентам (виртуально, не ставки):",
+    ...shadowBucketLines,
+    "Теневые результаты по перевесу над рынком:",
+    ...shadowEdgeLines,
     "",
     "Разбивка по коэффициентам и перевесу пока исследовательская: малые выборки не доказывают прибыльность.",
     "Статистика не гарантирует будущую доходность. Теневые наблюдения не являются рекомендациями к ставке."
