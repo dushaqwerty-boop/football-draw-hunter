@@ -405,6 +405,9 @@ async function updateShadowHistory(completed, candidates) {
     item.actualDraw = result.homeScore === result.awayScore;
     item.settledAt = new Date().toISOString();
     item.brier = (item.probability - (item.actualDraw ? 1 : 0)) ** 2;
+    item.profitUnits = Number.isFinite(item.drawOdds)
+      ? (item.actualDraw ? item.drawOdds - 1 : -1)
+      : null;
   }
   const known = new Set(history.observations.map(item =>
     item.leagueId + ":" + item.eventId + ":" + (item.modelVersion || "poisson-v1")
@@ -419,6 +422,14 @@ async function updateShadowHistory(completed, candidates) {
       homeExpected: pick.homeExpected, awayExpected: pick.awayExpected,
       homeDrawRate: pick.homeDrawRate, awayDrawRate: pick.awayDrawRate,
       homeMatches: pick.home.matches, awayMatches: pick.away.matches,
+      // Immutable pre-match odds snapshot; never backfill older observations.
+      drawOdds: pick.odds?.bestDrawOdds ?? null,
+      bookmaker: pick.odds?.bestBookmaker ?? null,
+      marketProbability: pick.odds?.marketProbability ?? null,
+      marketEdge: pick.odds?.edge ?? null,
+      expectedValue: pick.odds?.expectedValue ?? null,
+      bookmakerCount: pick.odds?.bookmakerCount ?? 0,
+      oddsUpdatedAt: pick.odds?.updatedAt ?? null,
       modelVersion: MODEL_VERSION,
       status: "pending", recordedAt: new Date().toISOString()
     });
@@ -748,13 +759,21 @@ async function main() {
 
   let picks = [];
   let oddsStatus = ODDS_API_KEY ? "ожидают проверки" : "не подключены — нужен ODDS_API_KEY";
-  if (ODDS_API_KEY && statisticalCandidates.length) {
-    const candidateLeagueIds = new Set(statisticalCandidates.map(pick => pick.leagueId));
+  if (ODDS_API_KEY && (statisticalCandidates.length || shadowCandidates.length)) {
+    // Fetch the same pre-match market snapshot for published candidates and the
+    // shadow cohort. Shadow observations remain research-only, never betting picks.
+    const candidateLeagueIds = new Set([
+      ...statisticalCandidates.map(pick => pick.leagueId),
+      ...shadowCandidates.map(pick => pick.leagueId)
+    ]);
     const leaguesToCheck = LEAGUES.filter(league => candidateLeagueIds.has(league.id));
     console.log("Загрузка коэффициентов для " + leaguesToCheck.length + " турниров...");
     const oddsResults = await Promise.all(leaguesToCheck.map(getLeagueOdds));
     const oddsByLeague = new Map(leaguesToCheck.map((league, index) => [league.id, oddsResults[index]]));
     const evaluated = statisticalCandidates.map(pick =>
+      attachOdds(pick, oddsByLeague.get(pick.leagueId) || [])
+    );
+    shadowCandidates = shadowCandidates.map(pick =>
       attachOdds(pick, oddsByLeague.get(pick.leagueId) || [])
     );
 
@@ -767,7 +786,7 @@ async function main() {
       .slice(0, MAX_PICKS);
 
     oddsStatus = "котировки найдены для " + evaluated.filter(pick => pick.odds).length +
-      " из " + evaluated.length + " кандидатов";
+      " из " + evaluated.length + " ценовых кандидатов; теневые наблюдения также проверены";
     console.log(oddsStatus);
     console.log("Кандидатов с расчётным перевесом не менее " +
       (MIN_EXPECTED_VALUE * 100).toFixed(0) + "% и минимум " +
