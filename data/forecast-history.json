@@ -62,8 +62,13 @@
       "oddsUpdatedAt": "2026-12-12T21:53:36Z",
       "kind": "value",
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-12T21:54:39.632Z"
+      "status": "settled",
+      "recordedAt": "2026-12-12T21:54:39.632Z",
+      "homeScore": 2,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-20T11:53:14.628Z",
+      "profitUnits": -1
     },
     {
       "eventId": "401885364",
@@ -83,9 +88,14 @@
       "oddsUpdatedAt": "2026-12-12T21:53:19Z",
       "kind": "value",
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-12T21:54:39.632Z"
+      "status": "settled",
+      "recordedAt": "2026-12-12T21:54:39.632Z",
+      "homeScore": 1,
+      "awayScore": 1,
+      "actualDraw": true,
+      "settledAt": "2026-12-20T11:53:14.628Z",
+      "profitUnits": 2.68
     }
   ],
-  "updatedAt": "2026-12-19T11:45:49.760Z"
+  "updatedAt": "2026-12-20T11:53:15.391Z"
 }
