@@ -1811,8 +1811,14 @@
       "bookmakerCount": 0,
       "oddsUpdatedAt": null,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-21T14:46:29.083Z"
+      "status": "settled",
+      "recordedAt": "2026-12-21T14:46:29.083Z",
+      "homeScore": 3,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-23T13:28:44.232Z",
+      "brier": 0.03618438261524574,
+      "profitUnits": null
     },
     {
       "eventId": "401885360",
@@ -2027,7 +2033,33 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-22T13:46:44.799Z"
+    },
+    {
+      "eventId": "401882750",
+      "leagueId": "esp.1",
+      "league": "Испания — Ла Лига",
+      "home": "Rayo Vallecano",
+      "away": "Atlético Madrid",
+      "kickoff": "2027-01-02T13:00:00.000Z",
+      "probability": 0.1900828799426443,
+      "reliability": 100,
+      "homeExpected": 1.2262239210319343,
+      "awayExpected": 2.159865744038387,
+      "homeDrawRate": 0.15933302454840204,
+      "awayDrawRate": 0.10050949513663733,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "drawOdds": 4.09,
+      "bookmaker": "1xBet",
+      "marketProbability": 0.24481340081091474,
+      "marketEdge": -0.05473052086827043,
+      "expectedValue": -0.22256102103458486,
+      "bookmakerCount": 17,
+      "oddsUpdatedAt": "2026-12-23T13:28:36Z",
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-23T13:28:44.232Z"
     }
   ],
-  "updatedAt": "2026-12-22T13:46:45.741Z"
+  "updatedAt": "2026-12-23T13:28:44.989Z"
 }
