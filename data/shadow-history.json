@@ -2189,7 +2189,33 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-25T13:27:15.648Z"
+    },
+    {
+      "eventId": "401876363",
+      "leagueId": "fra.1",
+      "league": "Франция — Лига 1",
+      "home": "AS Monaco",
+      "away": "Nice",
+      "kickoff": "2027-01-02T20:00:00.000Z",
+      "probability": 0.2763781795808946,
+      "reliability": 90,
+      "homeExpected": 1.2297201491827348,
+      "awayExpected": 1.1121125191247492,
+      "homeDrawRate": 0.33428981348637016,
+      "awayDrawRate": 0.21664275466284072,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "drawOdds": 3.85,
+      "bookmaker": "Unibet (SE)",
+      "marketProbability": 0.25553662691652473,
+      "marketEdge": 0.020841552664369878,
+      "expectedValue": 0.06405599138644424,
+      "bookmakerCount": 19,
+      "oddsUpdatedAt": "2026-12-26T12:45:01Z",
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-26T12:45:03.990Z"
     }
   ],
-  "updatedAt": "2026-12-25T13:27:16.665Z"
+  "updatedAt": "2026-12-26T12:45:04.923Z"
 }
