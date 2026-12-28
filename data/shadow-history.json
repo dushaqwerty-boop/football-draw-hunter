@@ -1525,8 +1525,14 @@
       "homeMatches": 8,
       "awayMatches": 8,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-18T12:22:26.586Z"
+      "status": "settled",
+      "recordedAt": "2026-12-18T12:22:26.586Z",
+      "homeScore": 1,
+      "awayScore": 1,
+      "actualDraw": true,
+      "settledAt": "2026-12-28T16:03:08.606Z",
+      "brier": 0.5625733773069117,
+      "profitUnits": null
     },
     {
       "eventId": "401875511",
@@ -1641,8 +1647,14 @@
       "bookmakerCount": 0,
       "oddsUpdatedAt": null,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-20T11:53:14.632Z"
+      "status": "settled",
+      "recordedAt": "2026-12-20T11:53:14.632Z",
+      "homeScore": 1,
+      "awayScore": 0,
+      "actualDraw": false,
+      "settledAt": "2026-12-28T16:03:08.606Z",
+      "brier": 0.039918464058673664,
+      "profitUnits": null
     },
     {
       "eventId": "401878905",
@@ -1667,8 +1679,14 @@
       "bookmakerCount": 0,
       "oddsUpdatedAt": null,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-20T11:53:14.632Z"
+      "status": "settled",
+      "recordedAt": "2026-12-20T11:53:14.632Z",
+      "homeScore": 0,
+      "awayScore": 1,
+      "actualDraw": false,
+      "settledAt": "2026-12-28T16:03:08.606Z",
+      "brier": 0.062283354165094035,
+      "profitUnits": null
     },
     {
       "eventId": "401878731",
@@ -2009,8 +2027,14 @@
       "bookmakerCount": 0,
       "oddsUpdatedAt": null,
       "modelVersion": "poisson-v2",
-      "status": "pending",
-      "recordedAt": "2026-12-22T13:46:44.799Z"
+      "status": "settled",
+      "recordedAt": "2026-12-22T13:46:44.799Z",
+      "homeScore": 2,
+      "awayScore": 2,
+      "actualDraw": true,
+      "settledAt": "2026-12-28T16:03:08.606Z",
+      "brier": 0.6591987620703912,
+      "profitUnits": null
     },
     {
       "eventId": "401879192",
@@ -2329,7 +2353,59 @@
       "modelVersion": "poisson-v2",
       "status": "pending",
       "recordedAt": "2026-12-27T12:56:24.518Z"
+    },
+    {
+      "eventId": "401878294",
+      "leagueId": "sco.1",
+      "league": "Шотландия — Премьершип",
+      "home": "Hibernian",
+      "away": "St Mirren",
+      "kickoff": "2026-12-30T19:45:00.000Z",
+      "probability": 0.19849233554500828,
+      "reliability": 93,
+      "homeExpected": 1.611948466193694,
+      "awayExpected": 2.1963977476847614,
+      "homeDrawRate": 0.19859225741578682,
+      "awayDrawRate": 0.08094519859225742,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "drawOdds": 4.2,
+      "bookmaker": "Coolbet",
+      "marketProbability": 0.2333544705136335,
+      "marketEdge": -0.034862134968625225,
+      "expectedValue": -0.16633219071096517,
+      "bookmakerCount": 17,
+      "oddsUpdatedAt": "2026-12-28T16:02:32Z",
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-28T16:03:08.606Z"
+    },
+    {
+      "eventId": "401885349",
+      "leagueId": "por.1",
+      "league": "Португалия — Примейра",
+      "home": "Vitória de Guimaraes",
+      "away": "Rio Ave",
+      "kickoff": "2027-01-03T20:30:00.000Z",
+      "probability": 0.2485684792096797,
+      "reliability": 90,
+      "homeExpected": 1.7017541662982774,
+      "awayExpected": 1.1906120841946521,
+      "homeDrawRate": 0.2814569536423841,
+      "awayDrawRate": 0.22263342423061938,
+      "homeMatches": 8,
+      "awayMatches": 8,
+      "drawOdds": null,
+      "bookmaker": null,
+      "marketProbability": null,
+      "marketEdge": null,
+      "expectedValue": null,
+      "bookmakerCount": 0,
+      "oddsUpdatedAt": null,
+      "modelVersion": "poisson-v2",
+      "status": "pending",
+      "recordedAt": "2026-12-28T16:03:08.606Z"
     }
   ],
-  "updatedAt": "2026-12-27T12:56:25.245Z"
+  "updatedAt": "2026-12-28T16:03:09.303Z"
 }
